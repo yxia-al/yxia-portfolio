@@ -51,10 +51,9 @@ function Hero() {
 
         {/* ---------- RIGHT: text ---------- */}
         <div>
-          {/* level 1: the greeting, the biggest text, with a blinking cursor like in a code editor */}
+          {/* level 1: the greeting, the biggest text */}
           <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">
             Hi, It's Alexis
-            <span className="animate-pulse text-rose-dark">_</span>
           </h1>
 
           {/* level 2: the intro paragraph. "[ Web Developer ]" is an off-white pill
@@ -76,8 +75,32 @@ function Hero() {
             and user-friendly.
           </p>
 
-          {/* social icons: replace the # with your own links */}
-          <div className="mt-8 flex gap-4">
+          {/* the Download Resume button. The file is public/Drilon_Resume.pdf, and
+              "download" makes the browser save the file instead of opening it. */}
+          <a
+            href="/Drilon_Resume.pdf"
+            download
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#2a1722] px-5 py-2 text-sm font-medium text-[#f8e8ee] transition-colors hover:bg-[#e8a5b5] hover:text-[#2a1722]"
+          >
+            {/* the same download icon as the navbar: an arrow pointing down onto a line */}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+            >
+              <path d="M12 3v12" />
+              <path d="M7 10l5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            Download Resume
+          </a>
+
+          {/* social icons */}
+          <div className="mt-6 flex gap-4">
             <a
               href="https://github.com/yxia-al"
               target="_blank"

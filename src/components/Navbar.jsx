@@ -45,10 +45,10 @@ function Navbar() {
           w-fit = only as wide as its content, so the gaps stay small and equal.
           Order: logo | links | resume icon */}
       <div
-        className={`mx-auto flex h-16 w-fit max-w-full items-center gap-8 rounded-full bg-linear-to-br from-blush-deep via-rose/70 to-lavender pl-6 pr-3 backdrop-blur-md transition-all duration-300 ${
+        className={`mx-auto flex h-16 w-fit max-w-full items-center gap-8 rounded-full border border-[#e8a5b5]/25 bg-[#2a1722] pl-6 pr-3 text-[#f8e8ee] transition-all duration-300 ${
           scrolled
-            ? 'shadow-xl shadow-rose/40'
-            : 'shadow-lg shadow-rose/20'
+            ? 'shadow-xl shadow-black/40'
+            : 'shadow-lg shadow-black/25'
         }`}
       >
         {/* LEFT: logo */}
@@ -64,8 +64,8 @@ function Navbar() {
                 href={href}
                 className={`block rounded-full px-3 py-2 transition-colors sm:px-4 ${
                   active === href
-                    ? 'bg-rose-dark text-white'
-                    : 'hover:bg-white/40 hover:text-rose-dark'
+                    ? 'bg-[#e8a5b5] text-[#2a1722]'
+                    : 'hover:bg-white/10 hover:text-[#e8a5b5]'
                 }`}
               >
                 {label}
@@ -81,7 +81,7 @@ function Navbar() {
           href="/Drilon_Resume.pdf"
           download
           aria-label="Download Alexis' Resume"
-          className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-ink/80"
+          className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8a5b5] text-[#2a1722] transition-colors hover:bg-[#f8e8ee]"
         >
           {/* the hover message: hidden (opacity-0) until you hover the icon.
               "group" on the link + "group-hover" here make that work.
@@ -92,9 +92,9 @@ function Navbar() {
               fades to 70% (opacity-70), so it is a little see-through.
               The tail is a small square turned 45 degrees (rotate-45) that points at the
               icon: up when the bubble is below, left when the bubble is on the right. */}
-          <span className="pointer-events-none absolute right-0 top-full mt-4 whitespace-nowrap rounded-2xl bg-rose-dark px-3 py-1.5 text-xs font-normal text-white opacity-0 transition-opacity group-hover:opacity-70 lg:left-full lg:right-auto lg:top-1/2 lg:ml-4 lg:mt-0 lg:-translate-y-1/2">
+          <span className="pointer-events-none absolute right-0 top-full mt-4 whitespace-nowrap rounded-2xl bg-[#e8a5b5] px-3 py-1.5 text-xs font-normal text-[#2a1722] opacity-0 transition-opacity group-hover:opacity-70 lg:left-full lg:right-auto lg:top-1/2 lg:ml-4 lg:mt-0 lg:-translate-y-1/2">
             {/* the bubble's tail */}
-            <span className="absolute -top-1 right-4 h-2.5 w-2.5 rotate-45 rounded-sm bg-rose-dark lg:-left-1 lg:right-auto lg:top-1/2 lg:-translate-y-1/2" />
+            <span className="absolute -top-1 right-4 h-2.5 w-2.5 rotate-45 rounded-sm bg-[#e8a5b5] lg:-left-1 lg:right-auto lg:top-1/2 lg:-translate-y-1/2" />
             Download Alexis' Resume
           </span>
           <svg
