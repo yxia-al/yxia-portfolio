@@ -46,8 +46,17 @@ function ImageStack({ images, title }) {
   ]
 
   return (
-    // a small, fixed-height box, so the stack stays compact
-    <div className="relative h-52 w-full">
+    // The box that holds the stack. Two fixes are here:
+    // 1) "isolate" makes this box its own layer. The cards use z-index 30 and 10 to be
+    //    in front of or behind each other, and without "isolate" those numbers were
+    //    compared with the NAVBAR's z-index (10), so the middle card (30) appeared on
+    //    top of the navbar. Now the numbers only count inside this box.
+    // 2) "aspect-[2.2/1]" makes the height follow the width (the width is about 2.2
+    //    times the height) instead of a fixed height. When the screen gets narrower
+    //    (for example when you zoom in) the cards get smaller too, so they no longer
+    //    spill out of the box and over the project info below.
+    // "max-w-xl mx-auto" keeps it from getting too big when it is in a single column.
+    <div className="relative isolate mx-auto aspect-[2.2/1] w-full max-w-xl">
       {/* We always draw the cards in the SAME fixed order (images.map), and only change
           WHERE each card is placed. If we drew them in the "order" list, React would move
           the cards around in the page and a moved card skips its slide animation. */}
