@@ -131,7 +131,7 @@ function Projects() {
       subtitle: 'Web-Based Human Resources Information System',
       description:
         'A web-based HRIS that centralizes HR operations, from recruitment and onboarding to compliance monitoring and offboarding, replacing scattered spreadsheets and manual forms with a single system for Admin, HR Personnel, Applicant, Agency, and Employee users.',
-      tags: ['JavaScript', 'React', 'Tailwind CSS'],
+      tags: ['JavaScript', 'React', 'Tailwind CSS', 'Supabase'],
       github: 'https://github.com/Rowkiduyan/Each-R',
     },
   ]
