@@ -6,7 +6,6 @@ const links = [
   { href: '#projects', label: 'Projects' },
   { href: '#skills', label: 'Skills' },
   { href: '#education', label: 'Education' },
-  { href: '#contact', label: 'Contact' },
 ]
 
 function Navbar() {
@@ -45,7 +44,7 @@ function Navbar() {
           w-fit = only as wide as its content, so the gaps stay small and equal.
           Order: logo | links | resume icon */}
       <div
-        className={`mx-auto flex h-16 w-fit max-w-full items-center gap-8 rounded-full border border-[#e8a5b5]/25 bg-[#2a1722] pl-6 pr-3 text-[#f8e8ee] transition-all duration-300 ${
+        className={`mx-auto flex h-16 w-fit max-w-full items-center gap-8 rounded-full border border-[#e8a5b5]/25 bg-[#2a1722] pl-6 pr-3 text-[#f8e8ee] sm:gap-20 sm:pl-9 sm:pr-4 transition-all duration-300 ${
           scrolled
             ? 'shadow-xl shadow-black/40'
             : 'shadow-lg shadow-black/25'
@@ -57,7 +56,7 @@ function Navbar() {
         </a>
 
         {/* CENTER: text links */}
-        <ul className="flex gap-1 text-sm font-medium sm:text-base">
+        <ul className="flex gap-1 text-sm font-medium sm:gap-1 sm:text-base">
           {links.map(({ href, label }) => (
             <li key={href}>
               <a
@@ -74,13 +73,10 @@ function Navbar() {
           ))}
         </ul>
 
-        {/* RIGHT: download resume icon (an arrow pointing down onto a line).
-            The file is public/Drilon_Resume.pdf. "download" makes the browser
-            save the file instead of opening it. */}
+        {/* RIGHT: message icon. It takes the visitor to the Contact section. */}
         <a
-          href="/Drilon_Resume.pdf"
-          download
-          aria-label="Download Alexis' Resume"
+          href="#contact"
+          aria-label="Contact Alexis"
           className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8a5b5] text-[#2a1722] transition-colors hover:bg-[#f8e8ee]"
         >
           {/* the hover message: hidden (opacity-0) until you hover the icon.
@@ -95,7 +91,7 @@ function Navbar() {
           <span className="pointer-events-none absolute right-0 top-full mt-4 whitespace-nowrap rounded-2xl bg-[#e8a5b5] px-3 py-1.5 text-xs font-normal text-[#2a1722] opacity-0 transition-opacity group-hover:opacity-70 lg:left-full lg:right-auto lg:top-1/2 lg:ml-4 lg:mt-0 lg:-translate-y-1/2">
             {/* the bubble's tail */}
             <span className="absolute -top-1 right-4 h-2.5 w-2.5 rotate-45 rounded-sm bg-[#e8a5b5] lg:-left-1 lg:right-auto lg:top-1/2 lg:-translate-y-1/2" />
-            Download Alexis' Resume
+            Contact Alexis
           </span>
           <svg
             viewBox="0 0 24 24"
@@ -106,9 +102,8 @@ function Navbar() {
             strokeLinejoin="round"
             className="h-5 w-5"
           >
-            <path d="M12 3v12" />
-            <path d="M7 10l5 5 5-5" />
-            <path d="M5 21h14" />
+            {/* a speech bubble: the "message" icon */}
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
           </svg>
         </a>
       </div>
