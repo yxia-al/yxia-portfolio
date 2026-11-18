@@ -17,12 +17,10 @@ function Skills() {
   ]
 
   return (
-    // min-h-screen + items-center: the content sits in the middle of the screen.
-    // pt-28 leaves room for the floating navbar.
-    <section
-      id="skills"
-      className="flex min-h-screen scroll-mt-0 items-center px-6 pb-8 pt-28"
-    >
+    // The section is only as tall as its content (no full-screen height), so there is
+    // no big empty space. scroll-mt-20 keeps the floating navbar (80px tall) from
+    // covering the title. py-14 = 56px of space above and below.
+    <section id="skills" className="scroll-mt-20 px-6 py-14">
       <div className="mx-auto w-full max-w-7xl">
         <h2 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Skills

@@ -137,9 +137,10 @@ function Projects() {
   ]
 
   return (
-    // scroll-mt-0 + pt-28: the section starts at the top of the screen when you click
-    // "Projects", with room for the floating navbar
-    <section id="projects" className="scroll-mt-0 px-6 pb-24 pt-28">
+    // scroll-mt-20: when you click "Projects", the page stops 80px before the section,
+    // which is exactly the height of the floating navbar, so the navbar does not cover
+    // the title. py-14 = 56px of space above and below.
+    <section id="projects" className="scroll-mt-20 px-6 py-14">
       <div className="mx-auto max-w-7xl">
         <h2 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Projects
