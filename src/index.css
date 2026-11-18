@@ -17,6 +17,14 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-16px); }
   }
+
+  /* "animate-marquee": slides a row of text to the left forever (used in Contact).
+     The row holds the same list twice, so moving it by half its width loops smoothly. */
+  --animate-marquee: marquee 30s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 }
 
 html {

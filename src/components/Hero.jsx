@@ -79,7 +79,7 @@ function Hero() {
           {/* social icons: replace the # with your own links */}
           <div className="mt-8 flex gap-4">
             <a
-              href="#"
+              href="https://github.com/yxia-al"
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
@@ -90,7 +90,7 @@ function Hero() {
               </svg>
             </a>
             <a
-              href="#"
+              href="https://www.linkedin.com/in/alexis-yvone-drilon-356150350/"
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"
