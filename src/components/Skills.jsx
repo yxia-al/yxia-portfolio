@@ -1,51 +1,52 @@
 function Skills() {
-  // each group has a title and a list of skills: edit them freely
-  const skillGroups = [
-    {
-      title: 'Languages',
-      skills: ['HTML', 'CSS', 'JavaScript'],
-    },
-    {
-      title: 'Frameworks & Libraries',
-      skills: ['React', 'Tailwind CSS'],
-    },
-    {
-      title: 'Tools',
-      skills: ['Git', 'GitHub', 'VS Code', 'Vite', 'Figma'],
-    },
-    {
-      title: 'Currently Learning',
-      skills: ['Node.js', 'TypeScript'],
-    },
+  // your skills, in the order of your resume: the name and the logo file
+  // (the logo files are in the public/icons folder)
+  const skills = [
+    { name: 'HTML', icon: '/icons/html5.svg' },
+    { name: 'CSS', icon: '/icons/css3.svg' },
+    { name: 'JavaScript', icon: '/icons/javascript.svg' },
+    { name: 'React', icon: '/icons/react.svg' },
+    { name: 'Tailwind CSS', icon: '/icons/tailwindcss.svg' },
+    { name: 'PostgreSQL', icon: '/icons/postgresql.svg' },
+    { name: 'Supabase', icon: '/icons/supabase.svg' },
+    { name: 'Git', icon: '/icons/git.svg' },
+    { name: 'GitHub', icon: '/icons/github.svg' },
+    { name: 'Visual Studio Code', icon: '/icons/vscode.svg' },
+    { name: 'Figma', icon: '/icons/figma.svg' },
+    { name: 'Canva', icon: '/icons/canva.svg' },
   ]
 
   return (
-    <section id="skills" className="min-h-screen scroll-mt-24 px-6 py-24">
-      <div className="mx-auto max-w-7xl">
+    // min-h-screen + items-center: the content sits in the middle of the screen.
+    // pt-28 leaves room for the floating navbar.
+    <section
+      id="skills"
+      className="flex min-h-screen scroll-mt-0 items-center px-6 pb-8 pt-28"
+    >
+      <div className="mx-auto w-full max-w-7xl">
         <h2 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Skills
         </h2>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-2">
-          {skillGroups.map((group) => (
+        {/* all the skills together, centered, wrapping onto new rows when needed */}
+        <div className="mt-14 flex flex-wrap justify-center gap-x-10 gap-y-10">
+          {skills.map((skill) => (
+            // "group" lets the circle react when you hover anywhere on the skill
             <div
-              key={group.title}
-              className="rounded-3xl bg-white/60 p-8 shadow-xl shadow-rose/20"
+              key={skill.name}
+              className="group flex w-28 flex-col items-center gap-4"
             >
-              <h3 className="mb-4 font-mono text-sm font-medium text-rose-dark">
-                &lt;/&gt; {group.title}
-              </h3>
-
-              <div className="flex flex-wrap gap-3">
-                {group.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-full bg-rose/20 px-4 py-2 font-medium"
-                  >
-                    {skill}
-                  </span>
-                ))}
+              {/* the hexagon badge: a solid pale pink box cut into a hexagon with
+                  "clipPath" (the six points of the shape are listed in "polygon").
+                  On hover it lifts up a little and turns a deeper pink. */}
+              <div
+                style={{ clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)' }}
+                className="flex h-24 w-[5.2rem] items-center justify-center bg-blush-deep transition-all duration-300 group-hover:-translate-y-2 group-hover:bg-rose"
+              >
+                <img src={skill.icon} alt="" className="h-10 w-10" />
               </div>
+
+              <span className="text-center font-medium leading-tight">{skill.name}</span>
             </div>
           ))}
         </div>
