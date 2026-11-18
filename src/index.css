@@ -8,6 +8,9 @@
   --color-lavender: #f5e9ff;   /* soft purple used in the background gradient */
   --color-ink: #4a2c3a;         /* readable text */
 
+  /* "font-display": the clean rounded font used for section titles */
+  --font-display: 'Poppins', sans-serif;
+
   /* "animate-float": slowly moves up and down (used by the code symbols) */
   --animate-float: float 6s ease-in-out infinite;
   @keyframes float {
@@ -22,11 +25,8 @@ html {
 
 body {
   @apply text-ink antialiased;
-  /* soft gradient: blush -> pink -> lavender */
-  /* two layers: dots on top, gradient underneath */
-  background:
-    radial-gradient(circle, rgba(217, 100, 141, 0.35) 1.5px, transparent 1.5px) 0 0 / 24px 24px,
-    linear-gradient(135deg, #fff5f8, #ffe4ec 50%, #f5e9ff);
-  /* dots scroll with the page, the gradient stays still */
-  background-attachment: scroll, fixed;
+  /* soft gradient: blush -> pink -> lavender (the dots are only in the Hero section) */
+  background: linear-gradient(135deg, #fff5f8, #ffe4ec 50%, #f5e9ff);
+  /* the gradient stays still while you scroll */
+  background-attachment: fixed;
 }

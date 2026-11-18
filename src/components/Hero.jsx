@@ -6,6 +6,20 @@ function Hero() {
       id="hero"
       className="relative flex min-h-screen items-center overflow-hidden px-6 pt-16"
     >
+      {/* the pink dots: a tiny circle repeated every 24px, only in this section.
+          The "mask" makes the dots fade out near the bottom (solid until 80%, then
+          slowly see-through), so there is a soft separator, not a hard line. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(217, 100, 141, 0.35) 1.5px, transparent 1.5px) 0 0 / 24px 24px',
+          maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+        }}
+      />
+
       {/* two columns on big screens: photo on the left, text on the right */}
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[2fr_3fr]">
         {/* ---------- LEFT: photo ---------- */}
@@ -37,45 +51,30 @@ function Hero() {
 
         {/* ---------- RIGHT: text ---------- */}
         <div>
-          {/* small label above the name */}
-          <p className="mb-6 inline-block rounded-full bg-rose/20 px-4 py-1 font-mono text-sm font-medium text-rose-dark">
-            &lt;/&gt; Aspiring Web Developer
-          </p>
-
-          {/* your name, with a blinking cursor like in a code editor */}
+          {/* level 1: the greeting, the biggest text, with a blinking cursor like in a code editor */}
           <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">
-            Hi, I'm Alexis Yvone
+            Hi, It's Alexis
             <span className="animate-pulse text-rose-dark">_</span>
           </h1>
 
-          {/* tagline: the two key phrases get a pink "highlighter" look */}
-          <p className="mt-6 max-w-2xl text-xl leading-relaxed sm:text-2xl">
-            I'm an aspiring web developer proving that{' '}
-            <span className="bg-linear-to-t from-rose/50 from-50% to-transparent to-50% px-1 font-medium">
-              ‘still learning’
+          {/* level 2: the intro paragraph. "[ Web Developer ]" is an off-white pill
+              (#fffaf3: white with just a hint of cream) with dark pink code-style text,
+              so the eye lands on your role first. */}
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
+            I'm a{' '}
+            {/* terminal prompt: a dark box with white text, a pink ">" at the start
+                and a blinking pink "_" cursor at the end */}
+            <span className="inline-flex items-center rounded-md bg-ink px-3 py-0.5 align-middle font-mono text-base font-bold text-white sm:text-lg">
+              <span className="mr-2 text-rose">&gt;</span>
+              Web Developer
+              <span className="ml-0.5 animate-pulse text-rose">_</span>
             </span>{' '}
-            and{' '}
-            <span className="bg-linear-to-t from-rose/50 from-50% to-transparent to-50% px-1 font-medium">
-              ‘already building’
-            </span>{' '}
-            can go hand in hand.
+            passionate about creating meaningful digital experiences through
+            both design and development. I enjoy turning ideas into functional,
+            visually appealing websites, combining creativity, problem-solving,
+            and attention to detail to create experiences that are intuitive
+            and user-friendly.
           </p>
-
-          {/* buttons */}
-          <div className="mt-10 flex flex-wrap gap-4">
-            <a
-              href="#projects"
-              className="rounded-full bg-rose-dark px-8 py-3 font-medium text-white transition-colors hover:bg-ink"
-            >
-              View My Projects
-            </a>
-            <a
-              href="#contact"
-              className="rounded-full border-2 border-rose-dark px-8 py-3 font-medium text-rose-dark transition-colors hover:bg-rose-dark hover:text-white"
-            >
-              Contact Me
-            </a>
-          </div>
 
           {/* social icons: replace the # with your own links */}
           <div className="mt-8 flex gap-4">
