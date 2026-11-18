@@ -106,7 +106,7 @@ function Hero() {
 
       {/* scroll hint: a small bouncing arrow at the bottom of the screen */}
       <a
-        href="#about"
+        href="#projects"
         aria-label="Scroll down"
         className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center text-sm text-ink/60 transition-colors hover:text-rose-dark"
       >

@@ -1,73 +1,208 @@
+import { useState } from 'react'
+import drivewiseImage from '../assets/images/drivewise.png'
+import eachr1 from '../assets/images/eachr1.png'
+import eachr2 from '../assets/images/eachr2.png'
+import eachr3 from '../assets/images/eachr3.png'
+
+// the icon file for each technology (the files are in the public/icons folder)
+const techIcons = {
+  JavaScript: '/icons/javascript.svg',
+  React: '/icons/react.svg',
+  'Tailwind CSS': '/icons/tailwindcss.svg',
+  Supabase: '/icons/supabase.svg',
+  Python: '/icons/python.svg',
+  OpenCV: '/icons/opencv.svg',
+  'Google Maps API': '/icons/googlemaps.svg',
+  'Raspberry Pi': '/icons/raspberrypi.svg',
+}
+
+// A stack of screenshots: one in the middle, the others tilted behind it on each side.
+// Click a side image and it swaps places with the middle one.
+// This is made for exactly 3 images.
+function ImageStack({ images, title }) {
+  // STATE: "order" is the list of the 3 images in their places:
+  // order[0] = the LEFT card, order[1] = the MIDDLE card, order[2] = the RIGHT card.
+  // The first image starts in the middle.
+  const [order, setOrder] = useState([images[1], images[0], images[2]])
+
+  // swap the clicked card (position 0 or 2) with the middle card (position 1)
+  function swapWithMiddle(position) {
+    const newOrder = [...order] // a copy of the list
+    newOrder[position] = order[1]
+    newOrder[1] = order[position]
+    setOrder(newOrder) // React redraws the stack
+  }
+
+  // where each place sits, like cards fanned out in a hand:
+  // - translateX moves the card sideways (a negative number = to the left)
+  // - translateY moves it a little lower than the middle one
+  // - scale makes it smaller
+  // - rotate tilts it (a negative angle = tilted to the left)
+  // The order is: left, middle, right.
+  const places = [
+    'translate(-50%, -50%) translateX(-36%) translateY(10%) scale(0.88) rotate(-7deg)',
+    'translate(-50%, -50%) scale(1) rotate(0deg)',
+    'translate(-50%, -50%) translateX(36%) translateY(10%) scale(0.88) rotate(7deg)',
+  ]
+
+  return (
+    // a small, fixed-height box, so the stack stays compact
+    <div className="relative h-52 w-full">
+      {/* We always draw the cards in the SAME fixed order (images.map), and only change
+          WHERE each card is placed. If we drew them in the "order" list, React would move
+          the cards around in the page and a moved card skips its slide animation. */}
+      {images.map((src) => {
+        // which place this image is in right now: 0 = left, 1 = middle, 2 = right
+        const position = order.indexOf(src)
+        const isMiddle = position === 1
+
+        return (
+          // OUTER box: its "transform" puts the card in its place (left, middle or right).
+          // The middle one is on top (z-index 30), the side ones are behind it (10).
+          <div
+            key={src}
+            style={{ transform: places[position], zIndex: isMiddle ? 30 : 10 }}
+            className="absolute left-1/2 top-1/2 w-[56%] transition-transform duration-500"
+          >
+            {/* INNER button: this one lifts a little when you hover a side card
+                (hover:-translate-y-2). It is separate from the outer box, so the two
+                movements do not fight each other. */}
+            <button
+              type="button"
+              onClick={() => swapWithMiddle(position)}
+              aria-label={`Show ${title} screenshot`}
+              className={`block w-full overflow-hidden rounded-xl border-2 border-white shadow-xl shadow-rose/40 transition duration-300 ${
+                isMiddle
+                  ? 'cursor-default'
+                  : 'cursor-pointer brightness-75 hover:-translate-y-2 hover:brightness-90'
+              }`}
+            >
+              {/* aspect-[16/10] + object-cover + object-left-top: every screenshot gets the
+                  same card shape. The side cards are darker (brightness-75). */}
+              <img
+                src={src}
+                alt={`${title} screenshot`}
+                className="aspect-[16/10] w-full object-cover object-left-top"
+              />
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function Projects() {
-  // your projects: replace these examples with your real ones
+  // your projects: the image(s), title, subtitle, a short description, the tech tags and the GitHub link.
+  // image: one picture. images: a list of pictures (shown as the slanted stack).
+  // image: null and no images means "no photo yet", so a placeholder is shown instead.
+  // the order here is the order on the page: the most recent project goes first
   const projects = [
     {
-      title: 'Personal Portfolio',
+      image: drivewiseImage,
+      title: 'DriveWise',
+      subtitle: 'AI-Powered Eye Closure Alert and Fleet Management System',
       description:
-        'The website you are looking at right now, built with React, Vite and Tailwind CSS.',
-      tags: ['React', 'Tailwind'],
-      github: '#',
-      demo: '#',
+        'A web-based platform for fleet management and driver safety, combining delivery tracking, GPS route planning, and AI-based drowsiness detection. A connected device monitors the driver and sends real-time alerts when signs of drowsiness are detected.',
+      tags: [
+        'React',
+        'JavaScript',
+        'Tailwind CSS',
+        'Supabase',
+        'Python',
+        'OpenCV',
+        'Google Maps API',
+        'Raspberry Pi',
+      ],
+      github: 'https://github.com/Rowkiduyan/drivewise-system',
     },
     {
-      title: 'Todo List App',
+      images: [eachr1, eachr2, eachr3],
+      title: 'Each-R',
+      subtitle: 'Web-Based Human Resources Information System',
       description:
-        'A simple app to add, finish and delete tasks. My first project using React state.',
-      tags: ['React', 'JavaScript'],
-      github: '#',
-      demo: '#',
-    },
-    {
-      title: 'Weather Checker',
-      description:
-        'Type in a city and see the current weather, using a free weather API.',
-      tags: ['JavaScript', 'API', 'CSS'],
-      github: '#',
-      demo: '#',
+        'A web-based HRIS that centralizes HR operations, from recruitment and onboarding to compliance monitoring and offboarding, replacing scattered spreadsheets and manual forms with a single system for Admin, HR Personnel, Applicant, Agency, and Employee users.',
+      tags: ['JavaScript', 'React', 'Tailwind CSS'],
+      github: 'https://github.com/Rowkiduyan/Each-R',
     },
   ]
 
   return (
-    <section id="projects" className="min-h-screen scroll-mt-24 px-6 py-24">
+    // scroll-mt-0 + pt-28: the section starts at the top of the screen when you click
+    // "Projects", with room for the floating navbar
+    <section id="projects" className="scroll-mt-0 px-6 pb-24 pt-28">
       <div className="mx-auto max-w-7xl">
         <h2 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Projects
         </h2>
 
-        {/* a grid of cards: 1 column on phones, 2 on tablets, 3 on big screens */}
-        <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {/* one row per project: image on the LEFT (2 parts = 40%), info on the RIGHT (3 parts = 60%) */}
+        <div className="mt-12 space-y-16">
           {projects.map((project) => (
             <div
               key={project.title}
-              className="flex flex-col rounded-3xl bg-white/60 p-6 shadow-xl shadow-rose/20 transition-transform hover:-translate-y-1"
+              className="grid items-center gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16"
             >
-              {/* placeholder box where a screenshot can go later */}
-              <div className="mb-5 flex h-40 items-center justify-center rounded-2xl bg-linear-to-br from-rose/40 to-lavender font-mono text-rose-dark">
-                &lt;/&gt;
+              {/* ---------- LEFT: the image, with no border or frame ----------
+                  flex + items-center + justify-center: the image sits in the middle of
+                  this column, level with the middle of the info on the right.
+                  max-h-72 (288px) keeps it from getting too big. */}
+              <div className="flex items-center justify-center">
+                {project.images ? (
+                  // several pictures: the slanted stack you can click through
+                  <div className="w-full">
+                    <ImageStack images={project.images} title={project.title} />
+                  </div>
+                ) : project.image ? (
+                  <img
+                    src={project.image}
+                    alt={`${project.title} screenshots`}
+                    className="max-h-72 w-auto object-contain"
+                  />
+                ) : (
+                  // no photo yet: a simple placeholder
+                  <p className="text-center font-medium text-rose-dark">
+                    Preview coming soon
+                  </p>
+                )}
               </div>
 
-              <h3 className="text-xl font-semibold">{project.title}</h3>
-              <p className="mt-2 flex-1 text-ink/80">{project.description}</p>
+              {/* ---------- RIGHT: the info ---------- */}
+              <div>
+                <h3 className="font-display text-3xl font-bold">{project.title}</h3>
 
-              {/* small tags */}
-              <div className="mt-4 flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full bg-rose/20 px-3 py-1 font-mono text-xs text-rose-dark"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+                {/* subtitle: the full name of the project, in the same color as the title */}
+                <p className="mt-1 text-lg font-semibold">{project.subtitle}</p>
 
-              {/* links */}
-              <div className="mt-5 flex gap-4 text-sm font-medium">
-                <a href={project.github} className="text-rose-dark hover:text-ink">
-                  GitHub
-                </a>
-                <a href={project.demo} className="text-rose-dark hover:text-ink">
-                  Live Demo
+                <p className="mt-4 text-justify text-lg leading-relaxed">{project.description}</p>
+
+                {/* a thin pink line between the description and the technologies.
+                    bg-rose/50 = pink at 50% opacity, so the line is see-through. */}
+                <div className="mt-6 h-px bg-rose/50" />
+
+                {/* the technologies (no heading above them): the logo, then the name
+                    beside it, inside a pill. bg-white/50 = white at 50% opacity, so the
+                    pill is half see-through. No outline. */}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {project.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="flex items-center gap-1.5 rounded-lg bg-white/50 px-3 py-1.5 text-xs font-medium"
+                    >
+                      <img src={techIcons[tag]} alt="" className="h-4 w-4" />
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-8 inline-flex items-center gap-2 font-semibold text-rose-dark transition-colors hover:text-ink"
+                >
+                  View on GitHub
+                  <span aria-hidden="true">→</span>
                 </a>
               </div>
             </div>
