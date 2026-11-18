@@ -81,10 +81,23 @@ function Navbar() {
         <a
           href="/Drilon_Resume.pdf"
           download
-          aria-label="Download resume"
-          title="Download resume"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-ink/80"
+          aria-label="Download Alexis' Resume"
+          className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-ink/80"
         >
+          {/* the hover message: hidden (opacity-0) until you hover the icon.
+              "group" on the link + "group-hover" here make that work.
+              Placement: on big screens (lg and up) there is room on the RIGHT side of the
+              icon, so it goes there. On smaller screens there is no room on the right,
+              so it goes BELOW the icon instead.
+              Look: a pink speech bubble. It is solid pink, and on hover the WHOLE bubble
+              fades to 70% (opacity-70), so it is a little see-through.
+              The tail is a small square turned 45 degrees (rotate-45) that points at the
+              icon: up when the bubble is below, left when the bubble is on the right. */}
+          <span className="pointer-events-none absolute right-0 top-full mt-4 whitespace-nowrap rounded-2xl bg-rose-dark px-3 py-1.5 text-xs font-normal text-white opacity-0 transition-opacity group-hover:opacity-70 lg:left-full lg:right-auto lg:top-1/2 lg:ml-4 lg:mt-0 lg:-translate-y-1/2">
+            {/* the bubble's tail */}
+            <span className="absolute -top-1 right-4 h-2.5 w-2.5 rotate-45 rounded-sm bg-rose-dark lg:-left-1 lg:right-auto lg:top-1/2 lg:-translate-y-1/2" />
+            Download Alexis' Resume
+          </span>
           <svg
             viewBox="0 0 24 24"
             fill="none"
