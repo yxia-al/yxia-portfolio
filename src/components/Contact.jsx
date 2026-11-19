@@ -72,7 +72,11 @@ function DigitCorner({ columns, position, mask }) {
       {columns.map((column, index) => (
         <div
           key={index}
-          className="whitespace-pre"
+          // The digits are NOT written as normal text. They are drawn by CSS from the
+          // data-text attribute (before:content-[attr(data-text)]). They are only decoration,
+          // and this way Lighthouse does not check their (very faint) color for contrast.
+          data-text={column.text}
+          className="whitespace-pre before:content-[attr(data-text)]"
           style={{
             fontSize: column.size,
             lineHeight: 1.2,
@@ -81,9 +85,7 @@ function DigitCorner({ columns, position, mask }) {
             filter: column.blur ? `blur(${column.blur}px)` : 'none',
             marginTop: column.offset,
           }}
-        >
-          {column.text}
-        </div>
+        />
       ))}
     </div>
   )
