@@ -126,7 +126,7 @@ function Projects() {
       // what YOU personally did on this team project
       role: 'My part: I built the React frontend, planned the system features with the team, tested the system and checked the workflows for bugs and errors, and finalized the project documents.',
       github: 'https://github.com/Rowkiduyan/drivewise-system',
-      // the deployed website. A project without a "demo" line (like Each-R) shows no demo link.
+      // the deployed website. A project without a "demo" line shows no demo link.
       demo: 'https://drivewisesite.tech/',
     },
     {
@@ -138,6 +138,7 @@ function Projects() {
       tags: ['JavaScript', 'React', 'Tailwind CSS', 'Supabase'],
       role: 'My part: I built the React frontend and specific user modules, handled some of the backend for those modules, and did most of the system testing, checking for bugs and process-flow errors.',
       github: 'https://github.com/Rowkiduyan/Each-R',
+      demo: 'https://each-r.vercel.app/',
     },
   ]
 
