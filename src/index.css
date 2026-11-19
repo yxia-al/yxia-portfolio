@@ -5,6 +5,7 @@
   --color-blush-deep: #ffe4ec;  /* alternating section background */
   --color-rose: #f4a3bd;        /* accent pink */
   --color-rose-dark: #d9648d;   /* hover pink */
+  --color-rose-deep: #b0345f;   /* pink for small TEXT: dark enough to read (contrast 5:1) */
   --color-lavender: #f5e9ff;   /* soft purple used in the background gradient */
   --color-ink: #4a2c3a;         /* readable text */
 

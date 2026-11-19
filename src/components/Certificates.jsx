@@ -1,27 +1,28 @@
-import { useState, useEffect } from 'react'
-import cert1 from '../assets/images/Cert1.png'
-import cert2 from '../assets/images/Cert2.jpg'
-import cert3 from '../assets/images/Cert3.jpg'
-import cert4 from '../assets/images/Cert4.jpg'
-import cert5 from '../assets/images/Cert5.jpg'
-import cert6 from '../assets/images/Cert6.jpg'
+import { useState, useEffect, useRef } from 'react'
+import cert1 from '../assets/images/Cert1.webp'
+import cert2 from '../assets/images/Cert2.webp'
+import cert3 from '../assets/images/Cert3.webp'
+import cert4 from '../assets/images/Cert4.webp'
+import cert5 from '../assets/images/Cert5.webp'
+import cert6 from '../assets/images/Cert6.webp'
+
+// your achievements: the title of the certificate, an optional detail line,
+// and the image that shows when you click the card.
+// This list is OUTSIDE the component, so it is not rebuilt every time the page redraws.
+const achievements = [
+  {
+    title: '2nd Place - DATAxYOUTH Innovation Challenge',
+    detail: 'Maki Fiesta 2.0 Speed Data-ing Hackathon, UP Diliman, Quezon City',
+    image: cert1,
+  },
+  { title: 'Basic Web Development Workshop', detail: 'Zuitt Coding Bootcamp', image: cert2 },
+  { title: 'Planning a Microsoft Azure Solution', detail: 'LinkedIn', image: cert3 },
+  { title: 'UX Design: 4 Ideation', detail: 'LinkedIn', image: cert4 },
+  { title: 'UX Foundations: Multidevice Design', detail: 'LinkedIn', image: cert5 },
+  { title: 'Understanding Data Science', detail: 'DataCamp', image: cert6 },
+]
 
 function Certificates() {
-  // your achievements: the title of the certificate, an optional detail line,
-  // and the image that shows when you hover the title
-  const achievements = [
-    {
-      title: '2nd Place - DATAxYOUTH Innovation Challenge',
-      detail: 'Maki Fiesta 2.0 Speed Data-ing Hackathon, UP Diliman, Quezon City',
-      image: cert1,
-    },
-    { title: 'Basic Web Development Workshop', detail: 'Zuitt Coding Bootcamp', image: cert2 },
-    { title: 'Planning a Microsoft Azure Solution', detail: 'LinkedIn', image: cert3 },
-    { title: 'UX Design: 4 Ideation', detail: 'LinkedIn', image: cert4 },
-    { title: 'UX Foundations: Multidevice Design', detail: 'LinkedIn', image: cert5 },
-    { title: 'Understanding Data Science', detail: 'DataCamp', image: cert6 },
-  ]
-
   // STATE: "openIndex" is the number of the certificate that is open (0 = the first one).
   // null means "none": nothing is open, so no image is shown.
   // Clicking a card calls setOpenIndex(number), and closing calls setOpenIndex(null).
@@ -36,21 +37,36 @@ function Certificates() {
     setOpenIndex((current) => (current + 1) % achievements.length)
   }
 
-  // KEYBOARD: while a certificate is open, Esc closes it and the left / right
-  // arrow keys switch certificates. useEffect runs this code when openIndex changes.
+  // the close button: when a certificate opens, the keyboard focus moves here
+  const closeButtonRef = useRef(null)
+
+  // while a certificate is open:
+  // - Esc closes it and the left / right arrow keys switch certificates (KEYBOARD)
+  // - the page behind it cannot scroll
+  // - the keyboard focus moves into the viewer, and goes back to the card when it closes
+  // useEffect runs this code when openIndex changes.
+  const isOpen = openIndex !== null
   useEffect(() => {
-    if (openIndex === null) return // nothing is open, so there is nothing to listen to
+    if (!isOpen) return // nothing is open, so there is nothing to do
+
+    const cardThatWasFocused = document.activeElement
+    document.body.style.overflow = 'hidden'
+    closeButtonRef.current?.focus()
 
     function handleKey(event) {
       if (event.key === 'Escape') setOpenIndex(null)
       if (event.key === 'ArrowLeft') showPrevious()
       if (event.key === 'ArrowRight') showNext()
     }
-
     window.addEventListener('keydown', handleKey)
-    // stop listening when the certificate is closed
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [openIndex])
+
+    // cleanup: runs when the certificate is closed
+    return () => {
+      window.removeEventListener('keydown', handleKey)
+      document.body.style.overflow = ''
+      cardThatWasFocused?.focus()
+    }
+  }, [isOpen])
 
   return (
     // same section layout as the others: scroll-mt-20 keeps the navbar off the title
@@ -81,13 +97,13 @@ function Certificates() {
                 <span className="flex flex-1 flex-wrap items-baseline gap-x-3 px-5 py-3">
                   <span className="text-base font-semibold">{item.title}</span>
                   {item.detail && (
-                    <span className="text-sm font-medium text-ink/60">{item.detail}</span>
+                    <span className="text-sm font-medium text-ink/80">{item.detail}</span>
                   )}
                 </span>
 
                 {/* the hint at the right end of the card: hidden until the card is
                     hovered, so people know they can click it */}
-                <span className="hidden items-center pr-6 text-sm font-semibold text-rose-dark opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
+                <span className="hidden items-center pr-6 text-sm font-semibold text-rose-deep opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
                   View certificate →
                 </span>
               </button>
@@ -129,6 +145,7 @@ function Certificates() {
             {/* close button (top right) */}
             <button
               type="button"
+              ref={closeButtonRef}
               onClick={(event) => {
                 event.stopPropagation()
                 setOpenIndex(null)

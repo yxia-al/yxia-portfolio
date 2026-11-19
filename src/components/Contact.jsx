@@ -164,12 +164,12 @@ function Contact() {
           Contact
         </p>
 
-        <h3
+        <h2
           style={cormorant}
           className="mt-6 text-6xl font-medium italic leading-none sm:text-8xl"
         >
           Let's work together.
-        </h3>
+        </h2>
 
         {/* a thin rose-gold line */}
         <div className="mx-auto mt-8 h-px w-20 bg-[#e8a5b5]" />

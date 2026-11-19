@@ -56,7 +56,7 @@ function Education() {
               <div>
                 {/* the years are optional: the line only shows when there are years */}
                 {item.years && (
-                  <p className="text-sm font-semibold text-rose-dark">{item.years}</p>
+                  <p className="text-sm font-semibold text-rose-deep">{item.years}</p>
                 )}
 
                 {/* a thin dark pink line (the left border of this box) runs from the year

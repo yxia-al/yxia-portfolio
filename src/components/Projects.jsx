@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import drivewiseImage from '../assets/images/drivewise.png'
+import drivewiseImage from '../assets/images/drivewise.webp'
 import eachr1 from '../assets/images/eachr1.webp'
 import eachr2 from '../assets/images/eachr2.webp'
 import eachr3 from '../assets/images/eachr3.webp'
@@ -177,7 +177,7 @@ function Projects() {
                   />
                 ) : (
                   // no photo yet: a simple placeholder
-                  <p className="text-center font-medium text-rose-dark">
+                  <p className="text-center font-medium text-rose-deep">
                     Preview coming soon
                   </p>
                 )}
@@ -234,7 +234,7 @@ function Projects() {
                     href={project.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border-2 border-transparent px-5 py-2 text-sm font-semibold leading-none text-rose-dark transition-colors hover:text-ink"
+                    className="inline-flex items-center gap-2 rounded-full border-2 border-transparent px-5 py-2 text-sm font-semibold leading-none text-rose-deep transition-colors hover:text-ink"
                   >
                     View on GitHub
                     <span aria-hidden="true">→</span>

@@ -38,11 +38,12 @@ function Hero() {
           />
 
           {/* floating code badges */}
-          <span className="absolute -left-2 top-[18%] animate-float rounded-xl bg-blush-deep px-3 py-2 font-mono text-lg font-bold text-rose-dark shadow-lg shadow-rose/30">
+          <span aria-hidden="true" className="absolute -left-2 top-[18%] animate-float rounded-xl bg-blush-deep px-3 py-2 font-mono text-lg font-bold text-rose-deep shadow-lg shadow-rose/30">
             &lt;/&gt;
           </span>
           <span
-            className="absolute -right-2 bottom-[18%] animate-float rounded-xl bg-blush-deep px-3 py-2 font-mono text-lg font-bold text-rose-dark shadow-lg shadow-rose/30"
+            aria-hidden="true"
+            className="absolute -right-2 bottom-[18%] animate-float rounded-xl bg-blush-deep px-3 py-2 font-mono text-lg font-bold text-rose-deep shadow-lg shadow-rose/30"
             style={{ animationDelay: '2s' }}
           >
             {'{ }'}
@@ -129,9 +130,9 @@ function Hero() {
 
       {/* scroll hint: a small bouncing arrow at the bottom of the screen */}
       <a
-        href="#projects"
+        href="#about"
         aria-label="Scroll down"
-        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center text-sm text-ink/60 transition-colors hover:text-rose-dark"
+        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center text-sm text-ink/80 transition-colors hover:text-rose-dark"
       >
         Scroll
         <svg

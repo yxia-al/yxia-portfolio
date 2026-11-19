@@ -7,7 +7,7 @@ const links = [
   { href: '#projects', label: 'Projects' },
   { href: '#skills', label: 'Skills' },
   { href: '#education', label: 'Education' },
-  { href: '#certificates', label: 'Certificates' },
+  { href: '#certificates', label: 'Certificates', short: 'Certs' },
 ]
 
 function Navbar() {
@@ -46,30 +46,39 @@ function Navbar() {
           w-fit = only as wide as its content, so the gaps stay small and equal.
           Order: logo | links | resume icon */}
       <div
-        className={`mx-auto flex h-16 w-fit max-w-full items-center gap-8 rounded-full border border-[#e8a5b5]/25 bg-[#2a1722] pl-6 pr-3 text-[#f8e8ee] sm:gap-20 sm:pl-9 sm:pr-4 transition-all duration-300 ${
+        className={`mx-auto flex h-16 w-fit max-w-full items-center gap-3 rounded-full border border-[#e8a5b5]/25 bg-[#2a1722] pl-4 pr-3 text-[#f8e8ee] sm:gap-20 sm:pl-9 sm:pr-4 transition-all duration-300 ${
           scrolled
             ? 'shadow-xl shadow-black/40'
             : 'shadow-lg shadow-black/25'
         }`}
       >
         {/* LEFT: logo */}
-        <a href="#hero">
+        {/* the logo is hidden on phones (hidden sm:block): five links need all the room */}
+        <a href="#hero" className="hidden sm:block">
           <img src={logo} alt="AlexisYvone" className="h-12" />
         </a>
 
         {/* CENTER: text links */}
-        <ul className="flex gap-1 text-sm font-medium sm:gap-1 sm:text-base">
-          {links.map(({ href, label }) => (
+        <ul className="flex gap-1 text-xs font-medium sm:gap-1 sm:text-base">
+          {links.map(({ href, label, short }) => (
             <li key={href}>
               <a
                 href={href}
-                className={`block rounded-full px-3 py-2 transition-colors sm:px-4 ${
+                className={`block rounded-full px-2 py-2 transition-colors sm:px-4 ${
                   active === href
                     ? 'bg-[#e8a5b5] text-[#2a1722]'
                     : 'hover:bg-white/10 hover:text-[#e8a5b5]'
                 }`}
               >
-                {label}
+                {/* on phones a long label shows its short version (Certs) */}
+                {short ? (
+                  <>
+                    <span className="sm:hidden">{short}</span>
+                    <span className="hidden sm:inline">{label}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </a>
             </li>
           ))}
