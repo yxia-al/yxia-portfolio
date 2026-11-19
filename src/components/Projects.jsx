@@ -123,7 +123,11 @@ function Projects() {
         'Google Maps API',
         'Raspberry Pi',
       ],
+      // what YOU personally did on this team project
+      role: 'My part: I built the React frontend, planned the system features with the team, tested the system and checked the workflows for bugs and errors, and finalized the project documents.',
       github: 'https://github.com/Rowkiduyan/drivewise-system',
+      // the deployed website. A project without a "demo" line (like Each-R) shows no demo link.
+      demo: 'https://drivewisesite.tech/',
     },
     {
       images: [eachr1, eachr2, eachr3],
@@ -132,6 +136,7 @@ function Projects() {
       description:
         'A web-based HRIS that centralizes HR operations, from recruitment and onboarding to compliance monitoring and offboarding, replacing scattered spreadsheets and manual forms with a single system for Admin, HR Personnel, Applicant, Agency, and Employee users.',
       tags: ['JavaScript', 'React', 'Tailwind CSS', 'Supabase'],
+      role: 'My part: I built the React frontend and specific user modules, handled some of the backend for those modules, and did most of the system testing, checking for bugs and process-flow errors.',
       github: 'https://github.com/Rowkiduyan/Each-R',
     },
   ]
@@ -186,6 +191,9 @@ function Projects() {
 
                 <p className="mt-4 text-justify text-lg leading-relaxed">{project.description}</p>
 
+                {/* what I personally did: a team project needs this line, so it is easy to see */}
+                <p className="mt-4 text-justify text-base font-medium leading-relaxed">{project.role}</p>
+
                 {/* a thin pink line between the description and the technologies.
                     bg-rose/50 = pink at 50% opacity, so the line is see-through. */}
                 <div className="mt-6 h-px bg-rose/50" />
@@ -205,15 +213,32 @@ function Projects() {
                   ))}
                 </div>
 
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-8 inline-flex items-center gap-2 font-semibold text-rose-dark transition-colors hover:text-ink"
-                >
-                  View on GitHub
-                  <span aria-hidden="true">→</span>
-                </a>
+                {/* the links sit side by side (flex), and wrap to a new line on small screens */}
+                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  {/* the Live Demo link only shows if this project has a "demo" link.
+                      "project.demo && (...)" means: if demo exists, draw this. */}
+                  {project.demo && (
+                    <a
+                      href={project.demo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border-2 border-[#2a1722] bg-[#2a1722] px-5 py-2 text-sm font-semibold leading-none text-[#f8e8ee] transition-colors hover:border-[#e8a5b5] hover:bg-[#e8a5b5] hover:text-[#2a1722]"
+                    >
+                      Live Demo
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border-2 border-transparent px-5 py-2 text-sm font-semibold leading-none text-rose-dark transition-colors hover:text-ink"
+                  >
+                    View on GitHub
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
               </div>
             </div>
           ))}

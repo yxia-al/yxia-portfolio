@@ -3,9 +3,11 @@ import logo from '../assets/images/logo.png'
 
 // the text links in the middle of the navbar
 const links = [
+  { href: '#about', label: 'About' },
   { href: '#projects', label: 'Projects' },
   { href: '#skills', label: 'Skills' },
   { href: '#education', label: 'Education' },
+  { href: '#certificates', label: 'Certificates' },
 ]
 
 function Navbar() {
