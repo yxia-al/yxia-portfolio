@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import drivewiseImage from '../assets/images/drivewise.png'
-import eachr1 from '../assets/images/eachr1.png'
-import eachr2 from '../assets/images/eachr2.png'
-import eachr3 from '../assets/images/eachr3.png'
+import eachr1 from '../assets/images/eachr1.webp'
+import eachr2 from '../assets/images/eachr2.webp'
+import eachr3 from '../assets/images/eachr3.webp'
 
 // the icon file for each technology (the files are in the public/icons folder)
 const techIcons = {
