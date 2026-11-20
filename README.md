@@ -1,6 +1,6 @@
 # Alexis Drilon — Portfolio
 
-My personal portfolio website: https://yxia-portfolio.vercel.app/
+My personal portfolio website: https://alexisyvone.vercel.app/
 
 Built with React, Vite and Tailwind CSS. Sections: About, Projects, Skills, Education, Certificates and Contact.
 
