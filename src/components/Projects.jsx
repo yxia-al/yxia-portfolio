@@ -216,7 +216,7 @@ function Projects() {
 
                 {/* the links sit side by side (flex), and wrap to a new line on small screens */}
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  {/* the Live Demo link only shows if this project has a "demo" link.
+                  {/* the Visit Site link only shows if this project has a "demo" link.
                       "project.demo && (...)" means: if demo exists, draw this. */}
                   {project.demo && (
                     <a
@@ -225,8 +225,7 @@ function Projects() {
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 rounded-full border-2 border-[#2a1722] bg-[#2a1722] px-5 py-2 text-sm font-semibold leading-none text-[#f8e8ee] transition-colors hover:border-[#e8a5b5] hover:bg-[#e8a5b5] hover:text-[#2a1722]"
                     >
-                      Live Demo
-                      <span aria-hidden="true">↗</span>
+                      Visit Site
                     </a>
                   )}
 
