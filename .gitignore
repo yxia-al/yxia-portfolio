@@ -25,4 +25,6 @@ dist-ssr
 
 .env
 .env.*
+# the example file has no real key, so it is allowed in git
+!.env.example
 .vercel
