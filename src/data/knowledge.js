@@ -73,7 +73,7 @@ export const knowledge = [
     id: 'contact',
     title: 'How to contact Alexis',
     tags: ['contact', 'email', 'reach', 'message', 'hire', 'get in touch', 'mail', 'phone', 'telephone', 'mobile', 'cellphone', 'call', 'number', 'whatsapp', 'viber', 'telegram'],
-    text: 'The best way to contact Alexis is by email at alexisdrilon11@gmail.com. Email is the only contact method listed on this portfolio, and no phone number is shared here. The Contact section of this portfolio lets anyone copy the address or send an email.',
+    text: 'The best way to contact Alexis is by email at alexisdrilon11@gmail.com. The Contact section of this portfolio lets anyone copy the address or send an email.',
   },
   {
     id: 'working-style',
