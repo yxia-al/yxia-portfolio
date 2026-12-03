@@ -7,6 +7,8 @@ import Education from './components/Education'
 import Certificates from './components/Certificates'
 import Contact from './components/Contact'
 import SectionDivider from './components/SectionDivider'
+import Chatbot from './components/Chatbot'
+
 
 function App() {
   return (
@@ -30,6 +32,7 @@ function App() {
       <SectionDivider />
       <Certificates />
       <Contact />
+      <Chatbot />
     </>
   )
 }
