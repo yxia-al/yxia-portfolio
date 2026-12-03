@@ -1,0 +1,269 @@
+import { useState, useEffect, useRef } from 'react'
+
+// ---------- THE CHAT ASSISTANT ----------
+// A round button at the bottom right of every page. Clicking it opens a small chat window.
+// Each question goes to /api/chat (the server function). That function searches the
+// knowledge base and asks the AI model. This file only shows the conversation.
+
+// the first message. It is not an AI answer, it is only a welcome text.
+const welcome = {
+  role: 'assistant',
+  text: 'Hi! I am an AI assistant for this portfolio. Ask me about Alexis\'s projects, skills, education, certificates, or how to contact her.',
+}
+
+// buttons shown before the visitor types anything, so they know what to ask
+const suggestions = [
+  'What projects has Alexis built?',
+  'What are her skills?',
+  'Is she available for work?',
+  'How can I contact her?',
+]
+
+// removes the "Project: " start from a source title, so the list reads cleaner
+function shortTitle(title) {
+  return title.replace(/^Project: /, '')
+}
+
+function Chatbot() {
+  // STATE: the things that change on the screen
+  const [open, setOpen] = useState(false) // is the chat window open?
+  const [messages, setMessages] = useState([welcome]) // the whole conversation
+  const [input, setInput] = useState('') // the text in the input box
+  const [loading, setLoading] = useState(false) // are we waiting for an answer?
+  const [lastQuestion, setLastQuestion] = useState('') // used by the "Try again" button
+
+  // REFS: direct handles to two parts of the page
+  const bottomRef = useRef(null) // an invisible spot at the end of the messages
+  const inputRef = useRef(null) // the input box
+
+  // when a message arrives (or the answer is loading), scroll to the end of the list
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: 'end' })
+  }, [messages, loading, open])
+
+  // when the window opens, put the cursor in the input box
+  useEffect(() => {
+    if (open) inputRef.current?.focus()
+  }, [open])
+
+  // the Escape key closes the window
+  useEffect(() => {
+    if (!open) return
+    function handleKey(event) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [open])
+
+  // sends a question to the server and shows the answer
+  async function ask(rawQuestion) {
+    const question = rawQuestion.trim()
+    if (!question || loading) return
+
+    setLastQuestion(question)
+    // show the visitor's question right away. We also drop an old error message.
+    setMessages((current) => [
+      ...current.filter((message) => message.role !== 'error'),
+      { role: 'user', text: question },
+    ])
+    setInput('')
+    setLoading(true)
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+        signal: AbortSignal.timeout(60000), // give up after 60 seconds
+      })
+      const data = await response.json()
+
+      if (!response.ok || !data.answer) {
+        throw new Error(data.error || 'No answer')
+      }
+
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', text: data.answer, sources: data.sources || [] },
+      ])
+    } catch {
+      setMessages((current) => [
+        ...current,
+        {
+          role: 'error',
+          text: 'Sorry, I could not get an answer right now. Please try again in a moment.',
+        },
+      ])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault() // stops the page from reloading
+    ask(input)
+  }
+
+  // the suggestion buttons only show before the visitor asked anything
+  const showSuggestions = messages.length === 1 && !loading
+
+  return (
+    // z-20: above the navbar (z-10) and everything else on the page
+    <div className="fixed bottom-4 right-4 z-20 sm:bottom-6 sm:right-6">
+      {open && (
+        <section
+          role="dialog"
+          aria-label="Chat assistant"
+          // fixed + left-4 on phones: the window fills the width. From sm on: 24rem wide.
+          className="fixed bottom-20 left-4 right-4 flex h-[70vh] max-h-[34rem] flex-col overflow-hidden rounded-2xl border border-[#e8a5b5]/40 bg-blush text-ink shadow-2xl shadow-black/30 sm:bottom-24 sm:left-auto sm:right-6 sm:w-96"
+        >
+          {/* HEADER: dark plum, like the navbar */}
+          <header className="flex items-center justify-between bg-[#2a1722] px-4 py-3 text-[#f8e8ee]">
+            <div>
+              <h2 className="font-display text-base font-semibold">Ask about Alexis</h2>
+              <p className="text-xs text-[#e8a5b5]">AI assistant</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close chat"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#e8a5b5] transition-colors hover:bg-[#e8a5b5] hover:text-[#2a1722]"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </header>
+
+          {/* MESSAGES: role="log" + aria-live make a screen reader read new messages */}
+          <div role="log" aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            {messages.map((message, index) => (
+              <div
+                key={index}
+                className={`flex flex-col ${message.role === 'user' ? 'items-end' : 'items-start'}`}
+              >
+                <p
+                  className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                    message.role === 'user'
+                      ? 'rounded-br-md bg-rose-deep text-white'
+                      : message.role === 'error'
+                        ? 'rounded-bl-md border border-red-300 bg-red-50 text-red-800'
+                        : 'rounded-bl-md border border-rose/40 bg-white text-ink'
+                  }`}
+                >
+                  {message.text}
+                </p>
+
+                {/* the entries the answer is based on */}
+                {message.sources?.length > 0 && (
+                  <p className="mt-1 max-w-[85%] text-xs text-ink/60">
+                    Based on: {message.sources.map(shortTitle).join(' · ')}
+                  </p>
+                )}
+
+                {/* a "Try again" button under an error */}
+                {message.role === 'error' && (
+                  <button
+                    type="button"
+                    onClick={() => ask(lastQuestion)}
+                    className="mt-1 rounded-full border border-rose-deep px-3 py-1 text-xs font-medium text-rose-deep transition-colors hover:bg-rose-deep hover:text-white"
+                  >
+                    Try again
+                  </button>
+                )}
+              </div>
+            ))}
+
+            {/* the loading bubble: three dots that bounce one after the other */}
+            {loading && (
+              <div className="flex items-start">
+                <p className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-rose/40 bg-white px-4 py-3">
+                  <span className="sr-only">Thinking</span>
+                  {[0, 150, 300].map((delay) => (
+                    <span
+                      key={delay}
+                      aria-hidden="true"
+                      style={{ animationDelay: `${delay}ms` }}
+                      className="h-2 w-2 animate-bounce rounded-full bg-rose-dark"
+                    />
+                  ))}
+                </p>
+              </div>
+            )}
+
+            {/* the suggestion buttons */}
+            {showSuggestions && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {suggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => ask(suggestion)}
+                    className="rounded-full border border-rose-deep/50 bg-white px-3 py-1.5 text-left text-xs font-medium text-rose-deep transition-colors hover:bg-rose-deep hover:text-white"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div ref={bottomRef} />
+          </div>
+
+          {/* INPUT */}
+          <form onSubmit={handleSubmit} className="border-t border-rose/40 bg-white/70 px-3 pb-2 pt-3">
+            <div className="flex gap-2">
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                maxLength={300}
+                placeholder="Ask a question..."
+                aria-label="Your question"
+                className="min-w-0 flex-1 rounded-full border border-rose/60 bg-white px-4 py-2 text-sm outline-none placeholder:text-ink/50 focus:border-rose-deep focus:ring-2 focus:ring-rose/40"
+              />
+              <button
+                type="submit"
+                disabled={loading || input.trim() === ''}
+                aria-label="Send question"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-deep text-white transition-colors hover:bg-rose-dark disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+            <p className="mt-2 text-center text-[11px] leading-snug text-ink/60">
+              AI answers can be wrong. Please do not share personal information.
+            </p>
+          </form>
+        </section>
+      )}
+
+      {/* THE ROUND BUTTON that opens and closes the window */}
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-label={open ? 'Close chat assistant' : 'Open chat assistant'}
+        aria-expanded={open}
+        className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-rose-deep text-white shadow-xl shadow-black/30 transition-transform hover:scale-105 hover:bg-rose-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          {open ? (
+            <path d="M6 6l12 12M18 6L6 18" />
+          ) : (
+            // a sparkle: the usual symbol for an AI assistant (the navbar already uses a chat bubble)
+            <>
+              <path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9L10 3z" />
+              <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+            </>
+          )}
+        </svg>
+      </button>
+    </div>
+  )
+}
+
+export default Chatbot
