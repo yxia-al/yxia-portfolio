@@ -80,6 +80,15 @@ function Chatbot() {
       const data = await response.json()
 
       if (!response.ok || !data.answer) {
+        // the server says trying again will not help (no requests left): show its message
+        // and no "Try again" button
+        if (data.canRetry === false) {
+          setMessages((current) => [
+            ...current,
+            { role: 'error', text: data.error, canRetry: false },
+          ])
+          return
+        }
         throw new Error(data.error || 'No answer')
       }
 
@@ -163,7 +172,7 @@ function Chatbot() {
                 )}
 
                 {/* a "Try again" button under an error */}
-                {message.role === 'error' && (
+                {message.role === 'error' && message.canRetry !== false && (
                   <button
                     type="button"
                     onClick={() => ask(lastQuestion)}

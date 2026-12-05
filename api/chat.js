@@ -65,6 +65,10 @@ function cleanText(text) {
 // daily limit), and it is sometimes busy, so we wait a moment and try once more.
 const TEMPORARY_STATUSES = [429, 500, 502, 503, 504]
 
+// OpenRouter answers that mean "no requests left" (429 = limit reached, 402 = no credits).
+// Trying again right away will not help, so the website hides the "Try again" button.
+const OUT_OF_REQUESTS_STATUSES = [402, 429]
+
 function wait(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds))
 }
@@ -162,6 +166,16 @@ export default async function handler(req, res) {
       // we log the real reason for ourselves, but show the visitor a simple message
       const details = (await response.text()).slice(0, 300)
       console.error('OpenRouter error, status', response.status, details)
+
+      // no requests left: do not say why, just point the visitor to the Contact section.
+      // canRetry: false tells the website not to show the "Try again" button.
+      if (OUT_OF_REQUESTS_STATUSES.includes(response.status)) {
+        return res.status(503).json({
+          error: 'The assistant is not available right now. Please reach out to Alexis through the Contact section of this page.',
+          canRetry: false,
+        })
+      }
+
       return res.status(502).json({ error: 'The AI is not available right now. Please try again.' })
     }
 
