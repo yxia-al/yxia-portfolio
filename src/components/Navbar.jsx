@@ -64,7 +64,7 @@ function Navbar() {
             <li key={href}>
               <a
                 href={href}
-                className={`block rounded-full px-1.5 py-2 transition-colors max-[380px]:px-1 sm:px-3 lg:px-4 ${
+                className={`block rounded-full px-1.5 py-3 transition-colors max-[380px]:px-1 sm:px-3 lg:px-4 ${
                   active === href
                     ? 'bg-[#e8a5b5] text-[#2a1722]'
                     : 'hover:bg-white/10 hover:text-[#e8a5b5]'
@@ -95,11 +95,11 @@ function Navbar() {
               Placement: on big screens (lg and up) there is room on the RIGHT side of the
               icon, so it goes there. On smaller screens there is no room on the right,
               so it goes BELOW the icon instead.
-              Look: a pink speech bubble. It is solid pink, and on hover the WHOLE bubble
-              fades to 70% (opacity-70), so it is a little see-through.
+              Look: a pink speech bubble. It fades in to full opacity on hover (not 70%,
+              because see-through made the dark text too faint to read).
               The tail is a small square turned 45 degrees (rotate-45) that points at the
               icon: up when the bubble is below, left when the bubble is on the right. */}
-          <span className="pointer-events-none absolute right-0 top-full mt-4 whitespace-nowrap rounded-2xl bg-[#e8a5b5] px-3 py-1.5 text-xs font-normal text-[#2a1722] opacity-0 transition-opacity group-hover:opacity-70 lg:left-full lg:right-auto lg:top-1/2 lg:ml-4 lg:mt-0 lg:-translate-y-1/2">
+          <span className="pointer-events-none absolute right-0 top-full mt-4 whitespace-nowrap rounded-2xl bg-[#e8a5b5] px-3 py-1.5 text-xs font-normal text-[#2a1722] opacity-0 transition-opacity group-hover:opacity-100 lg:left-full lg:right-auto lg:top-1/2 lg:ml-4 lg:mt-0 lg:-translate-y-1/2">
             {/* the bubble's tail */}
             <span className="absolute -top-1 right-4 h-2.5 w-2.5 rotate-45 rounded-sm bg-[#e8a5b5] lg:-left-1 lg:right-auto lg:top-1/2 lg:-translate-y-1/2" />
             Contact Alexis
