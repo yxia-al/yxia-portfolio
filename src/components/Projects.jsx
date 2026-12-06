@@ -124,7 +124,7 @@ function Projects() {
         'Raspberry Pi',
       ],
       // what YOU personally did on this team project
-      role: 'My part: I built the React frontend, planned the system features with the team, tested the system and checked the workflows for bugs and errors, and finalized the project documents.',
+      role: 'My part: I planned the system features with the team, worked on and finalized the project documents including diagrams, designed the UI and UX, built the React frontend, and tested the system, checking the workflows for bugs, errors, and process flow errors.',
       github: 'https://github.com/Rowkiduyan/drivewise-system',
       // the deployed website. A project without a "demo" line shows no demo link.
       demo: 'https://drivewisesite.tech/',
@@ -136,7 +136,7 @@ function Projects() {
       description:
         'A web-based HRIS that centralizes HR operations, from recruitment and onboarding to compliance monitoring and offboarding, replacing scattered spreadsheets and manual forms with a single system for Admin, HR Personnel, Applicant, Agency, and Employee users.',
       tags: ['JavaScript', 'React', 'Tailwind CSS', 'Supabase'],
-      role: 'My part: I built the React frontend and specific user modules, handled some of the backend for those modules, and did most of the system testing, checking for bugs and process-flow errors.',
+      role: 'My part: I planned the system features, worked on the project documents including diagrams, designed the UI and UX, built the React frontend and specific user modules, handled some of the backend for those modules, and did most of the system testing, checking for bugs, errors, and process flow errors.',
       github: 'https://github.com/Rowkiduyan/Each-R',
       demo: 'https://each-r.vercel.app/',
     },
