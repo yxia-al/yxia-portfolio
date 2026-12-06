@@ -4,7 +4,7 @@ function Hero() {
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen items-center overflow-hidden px-6 pt-16"
+      className="relative flex min-h-screen items-center overflow-hidden px-6 pb-24 pt-16 lg:pb-0"
     >
       {/* the pink dots: a tiny circle repeated every 24px, only in this section.
           The "mask" makes the dots fade out near the bottom (solid until 80%, then
@@ -128,7 +128,8 @@ function Hero() {
         </div>
       </div>
 
-      {/* scroll hint: a small bouncing arrow at the bottom of the screen */}
+      {/* scroll hint: a small bouncing arrow at the bottom of the screen.
+          Below lg the section has pb-24 so the hint always has its own room under the content. */}
       <a
         href="#about"
         aria-label="Scroll down"
