@@ -8,7 +8,7 @@
 //   3. sends the model's answer back, together with the titles of the entries it used
 // (Version 3.2: intent based messages when nothing is found.)
 
-import { searchKnowledge } from '../src/lib/search.js'
+import { searchKnowledge, ABOUT_ALEXIS_PATTERN } from '../src/lib/search.js'
 
 // the free model on OpenRouter
 const MODEL = 'liquid/lfm-3-1.7b:free'
@@ -24,8 +24,8 @@ const GREETING_REPLY =
 //   1. the question is about Alexis, but the notes do not have the answer (for example
 //      "What is her GPA?")
 //   2. the question has nothing to do with Alexis (for example "What is the weather?")
-// Words that show the visitor is asking about Alexis or this website:
-const ABOUT_ALEXIS_PATTERN = /\b(alexis|she|her|hers|portfolio|website|site)\b/i
+// (ABOUT_ALEXIS_PATTERN, the words that show a visitor is asking about Alexis or this
+// website, lives in src/lib/search.js and is imported above.)
 
 const NOT_IN_NOTES =
   'I do not have that information about Alexis, and I would rather not guess. I can tell you about her projects, skills, education, certificates, and how to contact her. For anything else, please reach out through the Contact section of this page.'
