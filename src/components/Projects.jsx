@@ -223,7 +223,7 @@ function Projects() {
                       href={project.demo}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border-2 border-[#2a1722] bg-[#2a1722] px-5 py-2 text-sm font-semibold leading-none text-[#f8e8ee] transition-colors hover:border-[#e8a5b5] hover:bg-[#e8a5b5] hover:text-[#2a1722]"
+                      className="inline-flex items-center gap-2 rounded-full border-2 border-[#2a1722] bg-[#2a1722] px-5 py-3 text-sm font-semibold leading-none text-[#f8e8ee] transition-colors hover:border-[#e8a5b5] hover:bg-[#e8a5b5] hover:text-[#2a1722]"
                     >
                       Visit Site
                     </a>
@@ -233,7 +233,7 @@ function Projects() {
                     href={project.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border-2 border-transparent px-5 py-2 text-sm font-semibold leading-none text-rose-deep transition-colors hover:text-ink"
+                    className="inline-flex items-center gap-2 rounded-full border-2 border-transparent px-5 py-3 text-sm font-semibold leading-none text-rose-deep transition-colors hover:text-ink"
                   >
                     View on GitHub
                     <span aria-hidden="true">→</span>
