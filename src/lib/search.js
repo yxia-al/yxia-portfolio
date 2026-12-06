@@ -28,7 +28,7 @@ const MIN_SCORE_WITHOUT_ALEXIS_WORD = 5
 // The projects a visitor can name in a question. If a question names exactly ONE of them,
 // the entries of the OTHER project are left out (see searchKnowledge). The patterns also
 // accept "each r", "drive wise" and the typo "drivewize".
-const PROJECT_NAMES = {
+export const PROJECT_NAMES = {
   'each-r': /\beach[-\s]?r\b/i,
   drivewise: /\bdrive[-\s]?wi[sz]e\b/i,
 }
