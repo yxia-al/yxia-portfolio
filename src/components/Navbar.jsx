@@ -46,7 +46,7 @@ function Navbar() {
           w-fit = only as wide as its content, so the gaps stay small and equal.
           Order: logo | links | resume icon */}
       <div
-        className={`mx-auto flex h-16 w-fit max-w-full items-center gap-3 rounded-full border border-[#e8a5b5]/25 bg-[#2a1722] pl-4 pr-3 text-[#f8e8ee] sm:gap-4 sm:pl-6 sm:pr-4 lg:gap-20 lg:pl-9 transition-all duration-300 ${
+        className={`mx-auto flex h-16 w-fit max-w-full items-center gap-2 rounded-full border border-[#e8a5b5]/25 bg-[#2a1722] pl-3 pr-3 text-[#f8e8ee] sm:gap-4 sm:pl-6 sm:pr-4 lg:gap-20 lg:pl-9 transition-all duration-300 ${
           scrolled
             ? 'shadow-xl shadow-black/40'
             : 'shadow-lg shadow-black/25'
@@ -59,12 +59,12 @@ function Navbar() {
         </a>
 
         {/* CENTER: text links */}
-        <ul className="flex gap-1 text-xs font-medium sm:gap-1 sm:text-sm lg:text-base">
+        <ul className="flex gap-1 text-xs font-medium max-[340px]:gap-0 max-[340px]:text-[11px] sm:gap-1 sm:text-sm lg:text-base">
           {links.map(({ href, label, short }) => (
             <li key={href}>
               <a
                 href={href}
-                className={`block rounded-full px-2 py-2 transition-colors sm:px-3 lg:px-4 ${
+                className={`block rounded-full px-1.5 py-2 transition-colors max-[380px]:px-1 sm:px-3 lg:px-4 ${
                   active === href
                     ? 'bg-[#e8a5b5] text-[#2a1722]'
                     : 'hover:bg-white/10 hover:text-[#e8a5b5]'
