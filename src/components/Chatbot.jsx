@@ -166,7 +166,7 @@ function Chatbot() {
 
                 {/* the entries the answer is based on */}
                 {message.sources?.length > 0 && (
-                  <p className="mt-1 max-w-[85%] text-xs text-ink/60">
+                  <p className="mt-1 max-w-[85%] text-xs text-ink/70">
                     Based on: {message.sources.map(shortTitle).join(' · ')}
                   </p>
                 )}
@@ -209,7 +209,7 @@ function Chatbot() {
                     key={suggestion}
                     type="button"
                     onClick={() => ask(suggestion)}
-                    className="rounded-full border border-rose-deep/50 bg-white px-3 py-1.5 text-left text-xs font-medium text-rose-deep transition-colors hover:bg-rose-deep hover:text-white"
+                    className="rounded-full border border-rose-deep/50 bg-white px-3 py-3 text-left text-sm font-medium text-rose-deep transition-colors hover:bg-rose-deep hover:text-white"
                   >
                     {suggestion}
                   </button>
@@ -231,20 +231,20 @@ function Chatbot() {
                 maxLength={300}
                 placeholder="Ask a question..."
                 aria-label="Your question"
-                className="min-w-0 flex-1 rounded-full border border-rose/60 bg-white px-4 py-2 text-sm outline-none placeholder:text-ink/50 focus:border-rose-deep focus:ring-2 focus:ring-rose/40"
+                className="min-w-0 flex-1 rounded-full border border-rose/60 bg-white px-4 py-2 text-sm outline-none placeholder:text-ink/70 focus:border-rose-deep focus:ring-2 focus:ring-rose/40"
               />
               <button
                 type="submit"
                 disabled={loading || input.trim() === ''}
                 aria-label="Send question"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-deep text-white transition-colors hover:bg-rose-dark disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-deep text-white transition-colors hover:bg-rose-dark disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </button>
             </div>
-            <p className="mt-2 text-center text-[11px] leading-snug text-ink/60">
+            <p className="mt-2 text-center text-xs leading-snug text-ink/70">
               AI answers can be wrong. Please do not share personal information.
             </p>
           </form>
