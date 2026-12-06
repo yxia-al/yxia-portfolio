@@ -7,6 +7,9 @@
 // title: a short label (also searched)
 // tags:  words a visitor might type (searched, and counted more than the text)
 // text:  the facts, written so the entry makes sense on its own
+// project: (optional) 'each-r' or 'drivewise', for entries that belong to ONE project.
+//         When a question names one project, the search leaves out the other project's
+//         entries, so facts of one project never mix into the other.
 
 export const knowledge = [
   {
@@ -16,10 +19,18 @@ export const knowledge = [
     text: 'Alexis Yvone T. Drilon is a web developer and a BSIT student specializing in Mobile and Internet Technologies at National University Fairview in Quezon City, Philippines. She focuses on building applications that solve real problems and are easy to use, and she designs each project around what its users need. She has a strong interest in frontend and UI/UX development.',
   },
   {
-    id: 'team-role',
-    title: 'Alexis role in team projects',
-    tags: ['role', 'frontend', 'backend', 'team', 'contribution', 'responsibility', 'testing', 'planning'],
-    text: 'On her team projects, DriveWise and Each-R, Alexis was primarily the frontend developer and built the React interface. She also handled part of the backend, contributed to feature planning, and tested each workflow to make sure it ran correctly from start to finish.',
+    id: 'role-each-r',
+    project: 'each-r',
+    title: 'Alexis role in Each-R',
+    tags: ['role', 'roles', 'part', 'contribution', 'responsibility', 'responsibilities', 'each-r', 'eachr', 'team', 'frontend', 'backend', 'testing', 'tested', 'planning', 'planned', 'documents', 'documentation', 'diagrams', 'designed', 'built'],
+    text: 'In Each-R, Alexis planned the system features, worked on the project documents including diagrams, designed the UI and UX, built the React frontend and specific user modules, handled some of the backend for those modules, and did most of the system testing, checking for bugs, errors, and process flow errors.',
+  },
+  {
+    id: 'role-drivewise',
+    project: 'drivewise',
+    title: 'Alexis role in DriveWise',
+    tags: ['role', 'roles', 'part', 'contribution', 'responsibility', 'responsibilities', 'drivewise', 'team', 'frontend', 'backend', 'testing', 'tested', 'planning', 'planned', 'documents', 'documentation', 'diagrams', 'designed', 'built'],
+    text: 'In DriveWise, Alexis planned the system features with the team, worked on and finalized the project documents including diagrams, designed the UI and UX, built the React frontend, and tested the system, checking the workflows for bugs, errors, and process flow errors. Backend work was not part of her role in DriveWise.',
   },
   {
     id: 'education',
@@ -29,12 +40,14 @@ export const knowledge = [
   },
   {
     id: 'each-r',
+    project: 'each-r',
     title: 'Project: Each-R (Human Resources Information System)',
     tags: ['each-r', 'eachr', 'hris', 'human resources', 'hr', 'recruitment', 'onboarding', 'capstone', 'react', 'supabase', 'project', 'demo', 'github'],
     text: 'Each-R is a web based Human Resources Information System that centralizes HR operations, from recruitment and onboarding to compliance monitoring and offboarding. It replaces scattered spreadsheets and manual forms with one system for Admin, HR Personnel, Applicant, Agency, and Employee users, and it includes agency driver and helper endorsement. It was an academic capstone project from April 2025 to February 2026. Alexis built the React frontend and specific user modules, handled some of the backend for those modules, and did most of the system testing. Technologies: JavaScript, React, Tailwind CSS, Supabase, EmailJS, and DigitalOcean. Live demo: https://each-r.vercel.app/ and code: https://github.com/Rowkiduyan/Each-R',
   },
   {
     id: 'drivewise',
+    project: 'drivewise',
     title: 'Project: DriveWise (AI eye closure alert and fleet management)',
     tags: ['drivewise', 'fleet', 'driver', 'drowsiness', 'eye closure', 'ai', 'opencv', 'gps', 'delivery', 'capstone', 'python', 'raspberry pi', 'project', 'demo', 'github'],
     text: 'DriveWise is a web based AI powered eye closure alert and fleet management system. It combines delivery tracking, GPS route planning, and AI based drowsiness detection, and a connected device monitors the driver and sends real time alerts when signs of drowsiness are detected. It was an academic capstone project from February 2026 to September 2026. Alexis built the React frontend, planned the system features with the team, tested the system and checked the workflows for bugs and errors, and finalized the project documents. Technologies: React, JavaScript, Tailwind CSS, Supabase, Google Maps API, Python, OpenCV, dlib, Raspberry Pi, and Git. Live demo: https://drivewisesite.tech/ and code: https://github.com/Rowkiduyan/drivewise-system',

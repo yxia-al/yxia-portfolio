@@ -13,6 +13,26 @@ const STOPWORDS = new Set([
   'alexis', 'drilon',
 ])
 
+// Words that show the visitor is asking about Alexis or this website.
+// The search uses this to decide how much proof a question needs (see searchKnowledge),
+// and api/chat.js uses it to pick the right message when nothing is found.
+export const ABOUT_ALEXIS_PATTERN = /\b(alexis|she|her|hers|portfolio|website|site)\b/i
+
+// A question that does NOT talk about Alexis (no "she", "her", "Alexis", "portfolio"...)
+// must prove it is about her notes in another way: EVERY word of the question must exist
+// in the knowledge base, and the best entry must score at least this many points.
+// Example: "Write a Python script" only shares the word "python" with the notes, so it
+// is turned away. "Tell me about DriveWise" has no "she", but every word matches.
+const MIN_SCORE_WITHOUT_ALEXIS_WORD = 5
+
+// The projects a visitor can name in a question. If a question names exactly ONE of them,
+// the entries of the OTHER project are left out (see searchKnowledge). The patterns also
+// accept "each r", "drive wise" and the typo "drivewize".
+const PROJECT_NAMES = {
+  'each-r': /\beach[-\s]?r\b/i,
+  drivewise: /\bdrive[-\s]?wi[sz]e\b/i,
+}
+
 // Turns a text into a clean list of useful words:
 // 1) lowercase  2) keep only letters and digits  3) drop tiny and common words
 // 4) shorten plurals: "projects" becomes "project" and "studies" becomes "study", so a
@@ -38,14 +58,25 @@ const index = knowledge.map((entry) => ({
   text: new Set(words(entry.text)),
 }))
 
+// Every word that appears anywhere in the knowledge base (tags, titles and texts).
+const knownWords = new Set(index.flatMap((item) => [...item.tags, ...item.title, ...item.text]))
+
 // The search itself. Give it the visitor's question, get back the best entries.
 // "limit" is how many entries we keep (the top 4 by default).
 export function searchKnowledge(question, limit = 4) {
   // the useful words of the question (new Set removes repeated words)
   const questionWords = [...new Set(words(question))]
 
+  // does the question name exactly one project? Then only that project's entries (and the
+  // entries that belong to no project) may be used.
+  const named = Object.keys(PROJECT_NAMES).filter((id) => PROJECT_NAMES[id].test(question))
+  const focus = named.length === 1 ? named[0] : null
+  const candidates = focus
+    ? index.filter((item) => !item.entry.project || item.entry.project === focus)
+    : index
+
   // give every entry its points
-  const scored = index.map((item) => {
+  const scored = candidates.map((item) => {
     let score = 0
     for (const word of questionWords) {
       if (item.tags.has(word)) score += 3 // a tag match counts the most
@@ -55,8 +86,22 @@ export function searchKnowledge(question, limit = 4) {
     return { entry: item.entry, score }
   })
 
-  return scored
+  const results = scored
     .filter((result) => result.score > 0) // no points = not relevant, drop it
     .sort((a, b) => b.score - a.score) // highest score first
     .slice(0, limit) // keep only the top ones
+
+  // nothing matched at all
+  if (results.length === 0) return results
+
+  // the question talks about Alexis, or names one of her projects: one matching word is
+  // enough
+  if (ABOUT_ALEXIS_PATTERN.test(question) || named.length > 0) return results
+
+  // the question does not mention Alexis: ask for more proof, so questions that only
+  // share one word with the notes ("Write a Python script") do not reach the AI
+  const everyWordKnown = questionWords.every((word) => knownWords.has(word))
+  if (everyWordKnown && results[0].score >= MIN_SCORE_WITHOUT_ALEXIS_WORD) return results
+
+  return []
 }
