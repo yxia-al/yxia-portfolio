@@ -19,9 +19,10 @@ export default defineConfig([
     },
   },
   {
-    // these files run in Node.js (on the server or in the build), not in the browser,
-    // so they may use Node words like "process" and "Buffer"
-    files: ['api/**/*.js', 'vite.config.js'],
+    // these files run in Node.js (on the server, in the build, or in the offline tests),
+    // not in the browser, so they may use Node words like "process" and "Buffer".
+    // src/lib holds the helpers that api/chat.js uses (search, rate limit, cache).
+    files: ['api/**/*.js', 'src/lib/**/*.js', 'tests/**/*.js', 'vite.config.js'],
     languageOptions: {
       globals: globals.node,
     },
