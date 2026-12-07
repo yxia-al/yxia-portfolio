@@ -43,9 +43,11 @@ function fakeLimiters({ blockMinute = false, blockDay = false } = {}) {
 
 // a fake AI: counts how many times it was asked
 function fakeAI(text = 'She uses HTML, CSS, JavaScript, React, and Tailwind CSS.') {
-  const state = { calls: 0 }
-  globalThis.fetch = async () => {
+  const state = { calls: 0, prompts: [] }
+  globalThis.fetch = async (url, options) => {
     state.calls++
+    // remember the message the AI was sent (the CONTEXT and the question)
+    state.prompts.push(JSON.parse(options.body).messages[1].content)
     return {
       ok: true,
       status: 200,
@@ -58,8 +60,8 @@ function fakeAI(text = 'She uses HTML, CSS, JavaScript, React, and Tailwind CSS.
 }
 
 // fake request and response objects
-function request(question, headers = { 'x-forwarded-for': '1.2.3.4' }) {
-  return { method: 'POST', body: { question }, headers }
+function request(question, headers = { 'x-forwarded-for': '1.2.3.4' }, history) {
+  return { method: 'POST', body: { question, history }, headers }
 }
 function response() {
   const res = { statusCode: 200, body: null, headers: {} }
@@ -68,9 +70,9 @@ function response() {
   res.setHeader = (name, value) => { res.headers[name] = value }
   return res
 }
-async function ask(handler, question, headers) {
+async function ask(handler, question, headers, history) {
   const res = response()
-  await handler(request(question, headers), res)
+  await handler(request(question, headers, history), res)
   return res
 }
 
@@ -212,5 +214,72 @@ test('when OpenRouter has no requests left, the old friendly message still works
     assert.equal(res.body.canRetry, false)
   } finally {
     console.error = original
+  }
+})
+
+// ---------- follow up questions ----------
+
+test('a follow up is searched with the earlier question, and the AI is told the earlier question', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  const res = await ask(handler, 'What technologies did it use?', undefined, ['Tell me about Each-R'])
+  assert.equal(res.statusCode, 200)
+  assert.equal(ai.calls, 1)
+  assert.ok(res.body.sources.some((title) => /each-?r/i.test(title)), res.body.sources.join(' | '))
+  assert.match(ai.prompts[0], /EARLIER QUESTIONS[^\n]*: Tell me about Each-R\n\nQUESTION: What technologies did it use\?/)
+})
+
+test('the same follow up after a different topic is not answered from the cache', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  await ask(handler, 'What technologies did it use?', undefined, ['Tell me about Each-R'])
+  const other = await ask(handler, 'What technologies did it use?', undefined, ['Tell me about DriveWise'])
+  assert.equal(other.headers['X-Cache'], 'MISS')
+  assert.equal(ai.calls, 2)
+  assert.ok(other.body.sources.every((title) => !/each-?r/i.test(title)), other.body.sources.join(' | '))
+})
+
+test('the same follow up after the same topic is answered from the cache', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  await ask(handler, 'What technologies did it use?', undefined, ['Tell me about Each-R'])
+  const again = await ask(handler, 'What technologies did it use?', undefined, ['Tell me about Each-R'])
+  assert.equal(again.headers['X-Cache'], 'HIT')
+  assert.equal(ai.calls, 1)
+})
+
+test('a normal question ignores the earlier questions, in the AI message and in the cache', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  await ask(handler, 'What are her skills?')
+  const second = await ask(handler, 'What are her skills?', undefined, ['Tell me about DriveWise'])
+  assert.equal(second.headers['X-Cache'], 'HIT') // the same saved answer as without history
+  assert.equal(ai.calls, 1)
+  assert.doesNotMatch(ai.prompts[0], /EARLIER QUESTIONS/)
+})
+
+test('an off topic question after a real one is still turned away', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  const res = await ask(handler, 'What is the weather today?', undefined, ['What are her skills?'])
+  assert.equal(res.statusCode, 200)
+  assert.match(res.body.answer, /only answer questions about Alexis/)
+  assert.equal(ai.calls, 0)
+})
+
+test('a follow up with nothing before it still works like any other question', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  const res = await ask(handler, 'What technologies did it use?', undefined, [])
+  assert.equal(res.statusCode, 200)
+  assert.doesNotMatch(ai.prompts[0] ?? '', /EARLIER QUESTIONS/)
+})
+
+test('a damaged history cannot break the chatbot', async () => {
+  fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  for (const history of ['text', 42, { a: 1 }, [null, 7, {}, ''], ['x'.repeat(5000)]]) {
+    const res = await ask(handler, 'What are her skills?', undefined, history)
+    assert.equal(res.statusCode, 200)
   }
 })

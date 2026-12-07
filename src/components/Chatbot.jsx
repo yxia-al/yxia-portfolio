@@ -61,6 +61,14 @@ function Chatbot() {
     const question = rawQuestion.trim()
     if (!question || loading) return
 
+    // The earlier questions of the visitor (the last 2 are used by the server). They let the
+    // server understand a follow up like "What did it use?". We leave out this same question,
+    // which is already in the list when the visitor presses "Try again".
+    const history = messages
+      .filter((message) => message.role === 'user' && message.text !== question)
+      .map((message) => message.text)
+      .slice(-2)
+
     setLastQuestion(question)
     // show the visitor's question right away. We also drop an old error message.
     setMessages((current) => [
@@ -74,7 +82,7 @@ function Chatbot() {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, history }),
         signal: AbortSignal.timeout(60000), // give up after 60 seconds
       })
       const data = await response.json()

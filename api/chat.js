@@ -5,17 +5,19 @@
 // The website sends a question to /api/chat. For EVERY question this function:
 //   0. checks the RATE LIMIT: a visitor who asks too many questions too fast is told to
 //      wait, and the AI is never called (this protects the 50 free requests per day)
-//   1. SEARCHES the knowledge base for the entries that match the question
+//   1. SEARCHES the knowledge base for the entries that match the question. If the question
+//      is a FOLLOW UP ("What did it use?"), the visitor's last questions are searched too
 //   1b. looks for a SAVED ANSWER (the cache) to the same question, so the AI is not asked twice
 //   2. gives ONLY those entries to the AI model, with strict rules
 //   3. sends the model's answer back, together with the titles of the entries it used,
 //      and saves it for the next visitor who asks the same thing
-// (Version 3.3: rate limit and cache with Upstash Redis.)
+// (Version 3.4: rate limit and cache with Upstash Redis, and follow up questions.)
 
 import { searchKnowledge, ABOUT_ALEXIS_PATTERN } from '../src/lib/search.js'
 import { knowledge } from '../src/data/knowledge.js'
 import { createRedis, createLimiters, getClientIp, checkLimits, limitMessage } from '../src/lib/limits.js'
 import { makeVersion, makeCacheKey, getCachedAnswer, saveAnswer } from '../src/lib/cache.js'
+import { cleanHistory, buildSearchText } from '../src/lib/followup.js'
 
 // the free model on OpenRouter
 const MODEL = 'liquid/lfm-3-1.7b:free'
@@ -176,8 +178,12 @@ async function handleChat(req, res, { redis, limiters }) {
   }
 
   // STEP 1: search the knowledge base. This runs on EVERY question, even a greeting.
-  const results = searchKnowledge(question.trim(), 4)
-  console.log('Question:', question.trim(), '| entries found:', results.map((r) => r.entry.title))
+  // "searchText" is the question itself, or for a follow up ("What did it use?") the visitor's
+  // last questions plus the new one. The website sends the earlier questions as "history".
+  const searchText = buildSearchText(question, req.body?.history)
+  const isFollowUp = searchText !== question.trim()
+  const results = searchKnowledge(searchText, 4)
+  console.log('Question:', question.trim(), '| follow up:', isFollowUp, '| entries found:', results.map((r) => r.entry.title))
 
   // a greeting is not a question about Alexis, so we answer it directly
   if (GREETING_PATTERN.test(question)) {
@@ -186,13 +192,15 @@ async function handleChat(req, res, { redis, limiters }) {
 
   // nothing found: do not let the model guess. Pick the message that fits the intent.
   if (results.length === 0) {
-    const answer = ABOUT_ALEXIS_PATTERN.test(question) ? NOT_IN_NOTES : OFF_TOPIC
+    const answer = ABOUT_ALEXIS_PATTERN.test(searchText) ? NOT_IN_NOTES : OFF_TOPIC
     return res.status(200).json({ answer, sources: [] })
   }
 
   // STEP 1b: the cache. If this same question was answered before, send the saved answer.
   // The AI is not asked, so this does not use one of the 50 free requests, and it is instant.
-  const cacheKey = makeCacheKey(question, CACHE_VERSION)
+  // The key uses "searchText", not only the question: "What did it use?" must not get the
+  // saved answer of a different topic.
+  const cacheKey = makeCacheKey(searchText, CACHE_VERSION)
   const cached = await getCachedAnswer(redis, cacheKey)
   if (cached) {
     res.setHeader('X-Cache', 'HIT')
@@ -202,11 +210,19 @@ async function handleChat(req, res, { redis, limiters }) {
   // STEP 2: build the CONTEXT: the found entries, one after the other
   const context = results.map((r) => `${r.entry.title}\n${r.entry.text}`).join('\n\n')
 
+  // For a follow up, the model also sees the earlier questions, only so it understands what
+  // "it" or "that" means. We put this in the question message (and not in the rules), so the
+  // saved answers from before stay valid.
+  const earlier = isFollowUp ? cleanHistory(req.body?.history) : []
+  const earlierLine = earlier.length > 0
+    ? `EARLIER QUESTIONS (only to understand words like "it" or "that"): ${earlier.join(' | ')}\n\n`
+    : ''
+
   try {
     const response = await askModel(apiKey, [
       { role: 'system', content: SYSTEM_PROMPT },
       // the context goes right next to the question: small models follow this best
-      { role: 'user', content: `CONTEXT:\n${context}\n\nQUESTION: ${question.trim()}` },
+      { role: 'user', content: `CONTEXT:\n${context}\n\n${earlierLine}QUESTION: ${question.trim()}` },
     ])
 
     if (!response.ok) {
