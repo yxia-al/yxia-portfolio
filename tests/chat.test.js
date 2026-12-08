@@ -407,3 +407,18 @@ test('a web address that the AI writes anyway is replaced by a pointer to the Pr
   assert.doesNotMatch(res.body.answer, /https?:\/\/|www\./i)
   assert.match(res.body.answer, /Projects section/)
 })
+
+// ---------- source chips: the answer says which parts of the page it is based on ----------
+
+test('a fresh answer and a saved answer both list the sections to show as chips', async () => {
+  fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  const fresh = await ask(handler, 'Tell me about Each-R')
+  const ids = fresh.body.sections.map((section) => section.id)
+  assert.ok(ids.includes('projects'))
+  assert.equal(new Set(ids).size, ids.length) // no repeats
+  assert.equal(fresh.body.sections.find((section) => section.id === 'projects').label, 'Projects')
+
+  const saved = await ask(handler, 'Tell me about Each-R')
+  assert.deepEqual(saved.body.sections, fresh.body.sections)
+})

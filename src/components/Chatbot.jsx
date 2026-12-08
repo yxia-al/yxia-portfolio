@@ -19,11 +19,6 @@ const suggestions = [
   'How can I contact her?',
 ]
 
-// removes the "Project: " start from a source title, so the list reads cleaner
-function shortTitle(title) {
-  return title.replace(/^Project: /, '')
-}
-
 function Chatbot() {
   // STATE: the things that change on the screen
   const [open, setOpen] = useState(false) // is the chat window open?
@@ -102,7 +97,7 @@ function Chatbot() {
 
       setMessages((current) => [
         ...current,
-        { role: 'assistant', text: data.answer, sources: data.sources || [] },
+        { role: 'assistant', text: data.answer, sections: data.sections || [] },
       ])
     } catch {
       setMessages((current) => [
@@ -115,6 +110,17 @@ function Chatbot() {
     } finally {
       setLoading(false)
     }
+  }
+
+  // a source chip: close the chat window and scroll the page to that section.
+  // The conversation is kept, so the visitor finds it again when the window is reopened.
+  function goToSection(id) {
+    setOpen(false)
+    const target = document.getElementById(id)
+    if (!target) return
+    // a visitor who asked their device for less motion gets a jump instead of a slide
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
   }
 
   function handleSubmit(event) {
@@ -172,11 +178,21 @@ function Chatbot() {
                   {message.text}
                 </p>
 
-                {/* the entries the answer is based on */}
-                {message.sources?.length > 0 && (
-                  <p className="mt-1 max-w-[85%] text-xs text-ink/70">
-                    Based on: {message.sources.map(shortTitle).join(' · ')}
-                  </p>
+                {/* the parts of the page the answer is based on: one chip each */}
+                {message.sections?.length > 0 && (
+                  <div className="mt-1 flex max-w-[85%] flex-wrap items-center gap-1.5">
+                    <span className="text-xs text-ink/70">Sources:</span>
+                    {message.sections.map((section) => (
+                      <button
+                        key={section.id}
+                        type="button"
+                        onClick={() => goToSection(section.id)}
+                        className="rounded-full border border-rose-deep px-3 py-1 text-xs font-medium text-rose-deep transition-colors hover:bg-rose-deep hover:text-white"
+                      >
+                        {section.label}
+                      </button>
+                    ))}
+                  </div>
                 )}
 
                 {/* a "Try again" button under an error */}

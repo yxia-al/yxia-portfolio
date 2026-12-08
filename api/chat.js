@@ -22,6 +22,7 @@ import { createRedis, createLimiters, getClientIp, checkLimits, limitMessage } f
 import { makeVersion, makeCacheKey, getCachedAnswer, saveAnswer } from '../src/lib/cache.js'
 import { buildSearchText } from '../src/lib/followup.js'
 import { DAILY_CAP, reserveAiCall } from '../src/lib/dailycap.js'
+import { sectionsForTitles } from '../src/lib/sections.js'
 
 // the free model on OpenRouter
 const MODEL = 'liquid/lfm-3-1.7b:free'
@@ -217,7 +218,7 @@ async function handleChat(req, res, { redis, limiters, dailyCap = DAILY_CAP }) {
   const cached = await getCachedAnswer(redis, cacheKey)
   if (cached) {
     res.setHeader('X-Cache', 'HIT')
-    return res.status(200).json({ answer: cached.answer, sources: cached.sources })
+    return res.status(200).json({ answer: cached.answer, sources: cached.sources, sections: sectionsForTitles(cached.sources) })
   }
 
   // STEP 1c: the daily cap for the whole site. We are about to ask the AI, so this call is
@@ -271,7 +272,7 @@ async function handleChat(req, res, { redis, limiters, dailyCap = DAILY_CAP }) {
       await saveAnswer(redis, cacheKey, { answer, sources })
     }
     res.setHeader('X-Cache', redis ? 'MISS' : 'OFF')
-    return res.status(200).json({ answer, sources })
+    return res.status(200).json({ answer, sources, sections: sectionsForTitles(sources) })
   } catch (error) {
     console.error(error)
     return res.status(502).json({ error: 'Something went wrong. Please try again.' })
