@@ -22,6 +22,27 @@ test('cleanHistory ignores anything that is not usable', () => {
   assert.deepEqual(cleanHistory(['x'.repeat(301), 'fine']), ['fine'])
 })
 
+test('line breaks and control characters in an earlier question become one space', () => {
+  assert.deepEqual(cleanHistory(['first line\nsecond\tline\u0000third   word']), ['first line second line third word'])
+})
+
+test('a question that is repeated counts once, and the newest copy is kept', () => {
+  assert.deepEqual(cleanHistory(['What are her skills?', 'Where did she study?', 'what are her SKILLS']), [
+    'Where did she study?',
+    'what are her SKILLS',
+  ])
+})
+
+test('an earlier question that is the same as the current one is dropped', () => {
+  assert.deepEqual(cleanHistory(['Tell me about Each-R', 'What did it use?'], 'what did it use'), ['Tell me about Each-R'])
+  assert.equal(buildSearchText('What did it use?', ['What did it use?']), 'What did it use?')
+})
+
+test('only the newest items of a huge history are looked at', () => {
+  const huge = Array.from({ length: 100000 }, (_, i) => `question ${i}`)
+  assert.deepEqual(cleanHistory(huge), ['question 99998', 'question 99999'])
+})
+
 test('a question that points back is a follow up', () => {
   for (const q of [
     'What technologies did it use?',
