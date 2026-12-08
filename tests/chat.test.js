@@ -26,6 +26,14 @@ function fakeRedis({ broken = false } = {}) {
       if (broken) throw new Error('Redis is down')
       store.set(key, value)
     },
+    // the counter of the daily cap
+    incr: async (key) => {
+      if (broken) throw new Error('Redis is down')
+      const next = (store.get(key) ?? 0) + 1
+      store.set(key, next)
+      return next
+    },
+    expire: async () => {},
   }
 }
 
@@ -172,16 +180,18 @@ test('greetings and fixed replies never touch the cache', async () => {
   assert.equal(ai.calls, 0)
 })
 
-test('if Redis is down the chatbot still answers', async () => {
+test('if Redis is down the AI is not asked (fail closed), but greetings still work', async () => {
   const ai = fakeAI()
   const original = console.error
   console.error = () => {}
   try {
     const handler = makeHandler({ redis: fakeRedis({ broken: true }), limiters: null })
     const res = await ask(handler, 'What are her skills?')
-    assert.equal(res.statusCode, 200)
-    assert.match(res.body.answer, /React/)
-    assert.equal(ai.calls, 1)
+    assert.equal(res.statusCode, 503)
+    assert.match(res.body.error, /not available/)
+    assert.equal(res.body.canRetry, false)
+    assert.equal(ai.calls, 0)
+    assert.equal((await ask(handler, 'hi')).statusCode, 200)
   } finally {
     console.error = original
   }
@@ -281,5 +291,69 @@ test('a damaged history cannot break the chatbot', async () => {
   for (const history of ['text', 42, { a: 1 }, [null, 7, {}, ''], ['x'.repeat(5000)]]) {
     const res = await ask(handler, 'What are her skills?', undefined, history)
     assert.equal(res.statusCode, 200)
+  }
+})
+
+// ---------- the daily cap for the whole site ----------
+
+test('once the daily cap is reached, new questions get the not available reply and the AI is not asked', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters(), dailyCap: 2 })
+  assert.equal((await ask(handler, 'What are her skills?')).statusCode, 200)
+  assert.equal((await ask(handler, 'Where did she study?')).statusCode, 200)
+  const third = await ask(handler, 'What certificates does she have?')
+  assert.equal(third.statusCode, 503)
+  assert.match(third.body.error, /not available/)
+  assert.match(third.body.error, /Contact section/)
+  assert.equal(third.body.canRetry, false)
+  assert.equal(ai.calls, 2)
+})
+
+test('the cap is for everybody together, even from different addresses', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters(), dailyCap: 2 })
+  await ask(handler, 'What are her skills?', { 'x-forwarded-for': '1.1.1.1' })
+  await ask(handler, 'Where did she study?', { 'x-forwarded-for': '2.2.2.2' })
+  const third = await ask(handler, 'What certificates does she have?', { 'x-forwarded-for': '3.3.3.3' })
+  assert.equal(third.statusCode, 503)
+  assert.equal(ai.calls, 2)
+})
+
+test('after the cap is reached, saved answers, greetings and fixed replies still work', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters(), dailyCap: 1 })
+  await ask(handler, 'What are her skills?') // uses the only AI call
+  assert.equal((await ask(handler, 'Where did she study?')).statusCode, 503) // new question: refused
+  const saved = await ask(handler, 'What are her skills?')
+  assert.equal(saved.statusCode, 200)
+  assert.equal(saved.headers['X-Cache'], 'HIT')
+  assert.equal((await ask(handler, 'hi')).statusCode, 200)
+  assert.equal((await ask(handler, 'What is the weather today?')).statusCode, 200)
+  assert.equal(ai.calls, 1)
+})
+
+test('saved answers do not count against the cap', async () => {
+  fakeAI()
+  const redis = fakeRedis()
+  const handler = makeHandler({ redis, limiters: fakeLimiters(), dailyCap: 5 })
+  await ask(handler, 'What are her skills?')
+  await ask(handler, 'What are her skills?')
+  await ask(handler, 'What are her skills?')
+  await ask(handler, 'hi')
+  const counters = [...redis.store.entries()].filter(([key]) => key.startsWith('portfolio:ai-calls:'))
+  assert.equal(counters.length, 1)
+  assert.equal(counters[0][1], 1) // only the first question reached the AI
+})
+
+test('the not available reply is the same when OpenRouter has no requests left', async () => {
+  globalThis.fetch = async () => ({ ok: false, status: 429, headers: { get: () => null }, text: async () => 'limit' })
+  const original = console.error
+  console.error = () => {}
+  try {
+    const capped = await ask(makeHandler({ redis: fakeRedis(), limiters: fakeLimiters(), dailyCap: 0 }), 'What are her skills?')
+    const empty = await ask(makeHandler({ redis: null, limiters: null }), 'What are her skills?')
+    assert.equal(capped.body.error, empty.body.error)
+  } finally {
+    console.error = original
   }
 })

@@ -8,16 +8,20 @@
 //   1. SEARCHES the knowledge base for the entries that match the question. If the question
 //      is a FOLLOW UP ("What did it use?"), the visitor's last questions are searched too
 //   1b. looks for a SAVED ANSWER (the cache) to the same question, so the AI is not asked twice
+//   1c. checks the DAILY CAP for the whole site: only real AI calls count, so when about 40
+//      calls are used the AI is not asked again until the next day (this protects the 50
+//      free requests even from someone who changes internet address all the time)
 //   2. gives ONLY those entries to the AI model, with strict rules
 //   3. sends the model's answer back, together with the titles of the entries it used,
 //      and saves it for the next visitor who asks the same thing
-// (Version 3.4: rate limit and cache with Upstash Redis, and follow up questions.)
+// (Version 3.5: rate limit and cache with Upstash Redis, follow up questions, daily cap.)
 
 import { searchKnowledge, ABOUT_ALEXIS_PATTERN } from '../src/lib/search.js'
 import { knowledge } from '../src/data/knowledge.js'
 import { createRedis, createLimiters, getClientIp, checkLimits, limitMessage } from '../src/lib/limits.js'
 import { makeVersion, makeCacheKey, getCachedAnswer, saveAnswer } from '../src/lib/cache.js'
 import { cleanHistory, buildSearchText } from '../src/lib/followup.js'
+import { DAILY_CAP, reserveAiCall } from '../src/lib/dailycap.js'
 
 // the free model on OpenRouter
 const MODEL = 'liquid/lfm-3-1.7b:free'
@@ -38,6 +42,11 @@ const GREETING_REPLY =
 
 const NOT_IN_NOTES =
   'I do not have that information about Alexis, and I would rather not guess. I can tell you about her projects, skills, education, certificates, and how to contact her. For anything else, please reach out through the Contact section of this page.'
+
+// The message when the AI cannot be used: OpenRouter has no requests left, or our own daily
+// cap is reached. It does not say why, it only points the visitor to the Contact section.
+const NOT_AVAILABLE =
+  'The assistant is not available right now. Please reach out to Alexis through the Contact section of this page.'
 
 const OFF_TOPIC =
   'I can only answer questions about Alexis and this portfolio. You can ask me about her projects, skills, education, certificates, or how to contact her.'
@@ -144,9 +153,9 @@ async function askModel(apiKey, messages) {
   }
 }
 
-// The function that answers one request. The Redis connection and the counters are passed in
-// ("services"), so the offline tests can give it fake ones.
-async function handleChat(req, res, { redis, limiters }) {
+// The function that answers one request. The Redis connection, the counters and the daily cap
+// are passed in ("services"), so the offline tests can give it fake ones.
+async function handleChat(req, res, { redis, limiters, dailyCap = DAILY_CAP }) {
   // only accept POST (the way the website sends a question)
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Please use POST.' })
@@ -207,6 +216,15 @@ async function handleChat(req, res, { redis, limiters }) {
     return res.status(200).json({ answer: cached.answer, sources: cached.sources })
   }
 
+  // STEP 1c: the daily cap for the whole site. We are about to ask the AI, so this call is
+  // counted. Saved answers, greetings and fixed replies returned above and are never counted.
+  // If the cap is reached, or Redis is set up but not working, the AI is not asked.
+  const slot = await reserveAiCall(redis, { cap: dailyCap })
+  if (!slot.allowed) {
+    console.log('AI call refused:', slot.reason)
+    return res.status(503).json({ error: NOT_AVAILABLE, canRetry: false })
+  }
+
   // STEP 2: build the CONTEXT: the found entries, one after the other
   const context = results.map((r) => `${r.entry.title}\n${r.entry.text}`).join('\n\n')
 
@@ -233,10 +251,7 @@ async function handleChat(req, res, { redis, limiters }) {
       // no requests left: do not say why, just point the visitor to the Contact section.
       // canRetry: false tells the website not to show the "Try again" button.
       if (OUT_OF_REQUESTS_STATUSES.includes(response.status)) {
-        return res.status(503).json({
-          error: 'The assistant is not available right now. Please reach out to Alexis through the Contact section of this page.',
-          canRetry: false,
-        })
+        return res.status(503).json({ error: NOT_AVAILABLE, canRetry: false })
       }
 
       return res.status(502).json({ error: 'The AI is not available right now. Please try again.' })
