@@ -25,6 +25,17 @@ export const ABOUT_ALEXIS_PATTERN = /\b(alexis|she|her|hers|portfolio|website|si
 // is turned away. "Tell me about DriveWise" has no "she", but every word matches.
 const MIN_SCORE_WITHOUT_ALEXIS_WORD = 5
 
+// SCORE CUTOFF: after the entries are sorted by points, we do not always keep the top 4.
+// An entry is kept only when it has at least this share of the BEST entry's points
+// (0.4 = 40%), and at least 2 points (one lonely matching word is usually noise).
+// Example: for "Tell me about Each-R" the best entry has 6 points, so entries with
+// fewer than 2.4 points are dropped. If the best entry itself has fewer than 2 points,
+// we keep what we have, so a question with only one weak match still gets its entry.
+// Fewer, closer entries mean a shorter prompt, fewer stray facts in the answer, and
+// sources that really were used.
+const KEEP_SHARE_OF_BEST = 0.4
+const MIN_ENTRY_SCORE = 2
+
 // The projects a visitor can name in a question. If a question names exactly ONE of them,
 // the entries of the OTHER project are left out (see searchKnowledge). The patterns also
 // accept "each r", "drive wise" and the typo "drivewize".
@@ -86,13 +97,18 @@ export function searchKnowledge(question, limit = 4) {
     return { entry: item.entry, score }
   })
 
-  const results = scored
+  const ranked = scored
     .filter((result) => result.score > 0) // no points = not relevant, drop it
     .sort((a, b) => b.score - a.score) // highest score first
-    .slice(0, limit) // keep only the top ones
 
   // nothing matched at all
-  if (results.length === 0) return results
+  if (ranked.length === 0) return ranked
+
+  // score cutoff: keep only entries close to the best one (see KEEP_SHARE_OF_BEST above),
+  // then keep at most "limit" of them
+  const best = ranked[0].score
+  const cutoff = Math.max(Math.min(best, MIN_ENTRY_SCORE), best * KEEP_SHARE_OF_BEST)
+  const results = ranked.filter((result) => result.score >= cutoff).slice(0, limit)
 
   // the question talks about Alexis, or names one of her projects: one matching word is
   // enough

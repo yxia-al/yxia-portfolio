@@ -125,6 +125,42 @@ test('the typo "drivewize" still focuses on DriveWise', () => {
   assert.ok(!ids.includes('role-each-r') && !ids.includes('each-r'), `got [${ids.join(', ')}]`)
 })
 
+// SCORE CUTOFF: only entries close to the best one are kept (Sir Carlo's feedback, point 3).
+test('a clear question keeps only its own entry', () => {
+  const ids = searchKnowledge('Can alexis do UI UX').map((result) => result.entry.id)
+  assert.deepEqual(ids, ['skills-design'])
+})
+
+test('a DriveWise question no longer drags in weak entries', () => {
+  const ids = searchKnowledge('What did she do in DriveWise?').map((result) => result.entry.id)
+  assert.deepEqual(ids.sort(), ['drivewise', 'role-drivewise'])
+})
+
+test('a one word contact question keeps only the contact entry', () => {
+  const ids = searchKnowledge('How can I contact her?').map((result) => result.entry.id)
+  assert.deepEqual(ids, ['contact'])
+})
+
+test('a question with only weak matches still gets its entry', () => {
+  // the best score here is low, so the cutoff must not throw everything away
+  const results = searchKnowledge('Where can I see her certificates?')
+  assert.ok(results.length > 0)
+})
+
+test('every kept entry is close to the best one, and the limit still works', () => {
+  const questions = [...shouldBeFound.map(([question]) => question), 'What projects has Alexis built?']
+  for (const question of questions) {
+    const results = searchKnowledge(question)
+    const best = results[0].score
+    assert.ok(results.length <= 4, `too many for "${question}"`)
+    for (const result of results) {
+      assert.ok(result.score >= best * 0.4, `"${question}": ${result.entry.id} is too far from the best`)
+      assert.ok(result.score >= Math.min(best, 2), `"${question}": ${result.entry.id} has too few points`)
+    }
+  }
+  assert.equal(searchKnowledge('What projects has Alexis built?', 2).length, 2)
+})
+
 // KNOWN LIMITS (a keyword search cannot tell these apart, so they are not tested):
 // - "How do I design a system?" and "List the best skills for developers" share
 //   enough words with the notes to reach the AI. The strict prompt then keeps the
