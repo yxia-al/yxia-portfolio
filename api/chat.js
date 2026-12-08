@@ -14,13 +14,13 @@
 //   2. gives ONLY those entries to the AI model, with strict rules
 //   3. sends the model's answer back, together with the titles of the entries it used,
 //      and saves it for the next visitor who asks the same thing
-// (Version 3.5: rate limit and cache with Upstash Redis, follow up questions, daily cap.)
+// (Version 3.6: rate limit and cache with Upstash Redis, follow up questions, daily cap.)
 
 import { searchKnowledge, ABOUT_ALEXIS_PATTERN } from '../src/lib/search.js'
 import { knowledge } from '../src/data/knowledge.js'
 import { createRedis, createLimiters, getClientIp, checkLimits, limitMessage } from '../src/lib/limits.js'
 import { makeVersion, makeCacheKey, getCachedAnswer, saveAnswer } from '../src/lib/cache.js'
-import { cleanHistory, buildSearchText } from '../src/lib/followup.js'
+import { buildSearchText } from '../src/lib/followup.js'
 import { DAILY_CAP, reserveAiCall } from '../src/lib/dailycap.js'
 
 // the free model on OpenRouter
@@ -189,6 +189,8 @@ async function handleChat(req, res, { redis, limiters, dailyCap = DAILY_CAP }) {
   // STEP 1: search the knowledge base. This runs on EVERY question, even a greeting.
   // "searchText" is the question itself, or for a follow up ("What did it use?") the visitor's
   // last questions plus the new one. The website sends the earlier questions as "history".
+  // The history comes from the visitor's browser, so it is NOT trusted: it is cleaned, and it
+  // is used only for this search. It is never written into the AI prompt (see STEP 2).
   const searchText = buildSearchText(question, req.body?.history)
   const isFollowUp = searchText !== question.trim()
   const results = searchKnowledge(searchText, 4)
@@ -228,19 +230,11 @@ async function handleChat(req, res, { redis, limiters, dailyCap = DAILY_CAP }) {
   // STEP 2: build the CONTEXT: the found entries, one after the other
   const context = results.map((r) => `${r.entry.title}\n${r.entry.text}`).join('\n\n')
 
-  // For a follow up, the model also sees the earlier questions, only so it understands what
-  // "it" or "that" means. We put this in the question message (and not in the rules), so the
-  // saved answers from before stay valid.
-  const earlier = isFollowUp ? cleanHistory(req.body?.history) : []
-  const earlierLine = earlier.length > 0
-    ? `EARLIER QUESTIONS (only to understand words like "it" or "that"): ${earlier.join(' | ')}\n\n`
-    : ''
-
   try {
     const response = await askModel(apiKey, [
       { role: 'system', content: SYSTEM_PROMPT },
       // the context goes right next to the question: small models follow this best
-      { role: 'user', content: `CONTEXT:\n${context}\n\n${earlierLine}QUESTION: ${question.trim()}` },
+      { role: 'user', content: `CONTEXT:\n${context}\n\nQUESTION: ${question.trim()}` },
     ])
 
     if (!response.ok) {
