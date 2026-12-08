@@ -247,6 +247,7 @@ function Chatbot() {
           {/* INPUT */}
           <form onSubmit={handleSubmit} className="border-t border-rose/40 bg-white/70 px-3 pb-2 pt-3">
             <div className="flex gap-2">
+              {/* text-base (16px) on phones: with a smaller text size, iPhones zoom the whole page in when the box is tapped */}
               <input
                 ref={inputRef}
                 type="text"
@@ -255,7 +256,7 @@ function Chatbot() {
                 maxLength={300}
                 placeholder="Ask a question..."
                 aria-label="Your question"
-                className="min-w-0 flex-1 rounded-full border border-rose/60 bg-white px-4 py-2 text-sm outline-none placeholder:text-ink/70 focus:border-rose-deep focus:ring-2 focus:ring-rose/40"
+                className="min-w-0 flex-1 rounded-full border border-rose/60 bg-white px-4 py-2 text-base outline-none placeholder:text-ink/70 sm:text-sm focus:border-rose-deep focus:ring-2 focus:ring-rose/40"
               />
               <button
                 type="submit"
