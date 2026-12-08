@@ -22,6 +22,7 @@ import { createRedis, createLimiters, getClientIp, checkLimits, limitMessage } f
 import { makeVersion, makeCacheKey, getCachedAnswer, saveAnswer } from '../src/lib/cache.js'
 import { buildSearchText } from '../src/lib/followup.js'
 import { DAILY_CAP, reserveAiCall } from '../src/lib/dailycap.js'
+import { sectionsForTitles } from '../src/lib/sections.js'
 
 // the free model on OpenRouter
 const MODEL = 'liquid/lfm-3-1.7b:free'
@@ -61,6 +62,7 @@ Rules:
 - Only talk about what Alexis did or did not do. Never say who else worked in a project or what other people did.
 - If the CONTEXT does not answer the question, say that you do not have that information and suggest the Contact section of the page.
 - Never invent facts, dates, links, skills, or projects.
+- Never write web addresses or links. If someone asks for a live demo, the code, or a repository, tell them to open the Projects section of this page.
 - Answer in 2 to 4 short sentences. Talk about Alexis in the third person (she, her).
 - Start with the answer itself, in the first sentence. Do not repeat or describe the question. Never write "You asked", "You have seen" or "You wanted to know".
 - State the facts as plain facts. Never mention "the context", "the notes", "the description" or "the information provided". Never say "visitors".
@@ -92,6 +94,7 @@ function cleanText(text) {
     .replace(/<think>[\s\S]*?<\/think>/g, '') // any visible "thinking" text
     .replace(/[‐-—]/g, '-') // special hyphens and dashes become a normal hyphen
     .replace(/\*+/g, '') // markdown asterisks
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, 'the Projects section') // a web address becomes a pointer to the Projects section
     .trim()
 }
 
@@ -215,7 +218,7 @@ async function handleChat(req, res, { redis, limiters, dailyCap = DAILY_CAP }) {
   const cached = await getCachedAnswer(redis, cacheKey)
   if (cached) {
     res.setHeader('X-Cache', 'HIT')
-    return res.status(200).json({ answer: cached.answer, sources: cached.sources })
+    return res.status(200).json({ answer: cached.answer, sources: cached.sources, sections: sectionsForTitles(cached.sources) })
   }
 
   // STEP 1c: the daily cap for the whole site. We are about to ask the AI, so this call is
@@ -269,7 +272,7 @@ async function handleChat(req, res, { redis, limiters, dailyCap = DAILY_CAP }) {
       await saveAnswer(redis, cacheKey, { answer, sources })
     }
     res.setHeader('X-Cache', redis ? 'MISS' : 'OFF')
-    return res.status(200).json({ answer, sources })
+    return res.status(200).json({ answer, sources, sections: sectionsForTitles(sources) })
   } catch (error) {
     console.error(error)
     return res.status(502).json({ error: 'Something went wrong. Please try again.' })

@@ -386,3 +386,39 @@ test('a huge history is handled quickly and safely', async () => {
   assert.equal(res.statusCode, 200)
   assert.ok(Date.now() - started < 1000)
 })
+
+// ---------- no web addresses in answers: the Projects section is the place for links ----------
+
+test('the AI is not handed any web address in the CONTEXT of a project question', async () => {
+  const ai = fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  await ask(handler, 'Tell me about Each-R')
+  await ask(handler, 'What is DriveWise?')
+  assert.equal(ai.calls, 2)
+  for (const prompt of ai.prompts) assert.doesNotMatch(prompt, /https?:\/\/|www\./i)
+  assert.match(ai.prompts[0], /Projects section/)
+})
+
+test('a web address that the AI writes anyway is replaced by a pointer to the Projects section', async () => {
+  fakeAI('You can see the live demo at https://each-r.vercel.app/ and the code at www.github.com/someone/repo.')
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  const res = await ask(handler, 'Tell me about Each-R')
+  assert.equal(res.statusCode, 200)
+  assert.doesNotMatch(res.body.answer, /https?:\/\/|www\./i)
+  assert.match(res.body.answer, /Projects section/)
+})
+
+// ---------- source chips: the answer says which parts of the page it is based on ----------
+
+test('a fresh answer and a saved answer both list the sections to show as chips', async () => {
+  fakeAI()
+  const handler = makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() })
+  const fresh = await ask(handler, 'Tell me about Each-R')
+  const ids = fresh.body.sections.map((section) => section.id)
+  assert.ok(ids.includes('projects'))
+  assert.equal(new Set(ids).size, ids.length) // no repeats
+  assert.equal(fresh.body.sections.find((section) => section.id === 'projects').label, 'Projects')
+
+  const saved = await ask(handler, 'Tell me about Each-R')
+  assert.deepEqual(saved.body.sections, fresh.body.sections)
+})
