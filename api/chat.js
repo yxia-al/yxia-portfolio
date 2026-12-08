@@ -61,6 +61,7 @@ Rules:
 - Only talk about what Alexis did or did not do. Never say who else worked in a project or what other people did.
 - If the CONTEXT does not answer the question, say that you do not have that information and suggest the Contact section of the page.
 - Never invent facts, dates, links, skills, or projects.
+- Never write web addresses or links. If someone asks for a live demo, the code, or a repository, tell them to open the Projects section of this page.
 - Answer in 2 to 4 short sentences. Talk about Alexis in the third person (she, her).
 - Start with the answer itself, in the first sentence. Do not repeat or describe the question. Never write "You asked", "You have seen" or "You wanted to know".
 - State the facts as plain facts. Never mention "the context", "the notes", "the description" or "the information provided". Never say "visitors".
@@ -92,6 +93,7 @@ function cleanText(text) {
     .replace(/<think>[\s\S]*?<\/think>/g, '') // any visible "thinking" text
     .replace(/[‐-—]/g, '-') // special hyphens and dashes become a normal hyphen
     .replace(/\*+/g, '') // markdown asterisks
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, 'the Projects section') // a web address becomes a pointer to the Projects section
     .trim()
 }
 

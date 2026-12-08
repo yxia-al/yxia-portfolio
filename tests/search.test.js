@@ -161,6 +161,13 @@ test('every kept entry is close to the best one, and the limit still works', () 
   assert.equal(searchKnowledge('What projects has Alexis built?', 2).length, 2)
 })
 
+// no entry may hold a web address: the chatbot points to the Projects section instead
+test('no knowledge entry contains a web address', () => {
+  for (const entry of knowledge) {
+    assert.doesNotMatch(entry.text, /https?:\/\/|www\./i, `${entry.id} has a web address`)
+  }
+})
+
 // KNOWN LIMITS (a keyword search cannot tell these apart, so they are not tested):
 // - "How do I design a system?" and "List the best skills for developers" share
 //   enough words with the notes to reach the AI. The strict prompt then keeps the
