@@ -49,18 +49,44 @@ function fakeLimiters({ blockMinute = false, blockDay = false } = {}) {
   return { minute: make(blockMinute), day: make(blockDay), seen }
 }
 
+// The stream a real AI sends: lines like  data: {"choices":[{"delta":{"content":"..."}}]}
+// and at the end  data: [DONE]. The text is cut in small pieces of 7 characters on purpose,
+// so a word (or a web address) often arrives in two pieces, like in real life.
+function modelStream(text, { breakAfter = null } = {}) {
+  const encoder = new TextEncoder()
+  const lines = []
+  for (let i = 0; i < text.length; i += 7) {
+    lines.push(`data: ${JSON.stringify({ choices: [{ delta: { content: text.slice(i, i + 7) } }] })}\n\n`)
+  }
+  // breakAfter: the AI service reports a problem in the middle of the answer
+  if (breakAfter !== null) {
+    lines.splice(breakAfter, lines.length, `data: ${JSON.stringify({ error: { message: 'boom' } })}\n\n`)
+  } else {
+    lines.push('data: [DONE]\n\n')
+  }
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(': OPENROUTER PROCESSING\n\n')) // a "still here" signal
+      for (const line of lines) controller.enqueue(encoder.encode(line))
+      controller.close()
+    },
+  })
+}
+
 // a fake AI: counts how many times it was asked
-function fakeAI(text = 'She uses HTML, CSS, JavaScript, React, and Tailwind CSS.') {
-  const state = { calls: 0, prompts: [] }
-  globalThis.fetch = async (url, options) => {
+function fakeAI(text = 'She uses HTML, CSS, JavaScript, React, and Tailwind CSS.', options) {
+  const state = { calls: 0, prompts: [], bodies: [] }
+  globalThis.fetch = async (url, init) => {
     state.calls++
+    const body = JSON.parse(init.body)
+    state.bodies.push(body)
     // remember the message the AI was sent (the CONTEXT and the question)
-    state.prompts.push(JSON.parse(options.body).messages[1].content)
+    state.prompts.push(body.messages[1].content)
     return {
       ok: true,
       status: 200,
       headers: { get: () => null },
-      json: async () => ({ choices: [{ message: { content: text } }] }),
+      body: modelStream(text, options),
       text: async () => '',
     }
   }
@@ -72,15 +98,26 @@ function request(question, headers = { 'x-forwarded-for': '1.2.3.4' }, history) 
   return { method: 'POST', body: { question, history }, headers }
 }
 function response() {
-  const res = { statusCode: 200, body: null, headers: {} }
+  const res = { statusCode: 200, body: null, headers: {}, lines: [], ended: false }
   res.status = (code) => { res.statusCode = code; return res }
   res.json = (data) => { res.body = data; return res }
   res.setHeader = (name, value) => { res.headers[name] = value }
+  // for a streamed answer: every line the handler writes is kept in "lines"
+  res.write = (chunk) => { res.lines.push(JSON.parse(chunk)) }
+  res.end = () => { res.ended = true }
   return res
 }
 async function ask(handler, question, headers, history) {
   const res = response()
   await handler(request(question, headers, history), res)
+  // A streamed answer is many small lines. To keep the checks below simple, we join them
+  // into the same shape as an answer that was not streamed: { answer, sources, sections }.
+  if (res.lines.length > 0) {
+    const done = res.lines.find((line) => line.type === 'done')
+    const failed = res.lines.find((line) => line.type === 'error')
+    const answer = res.lines.filter((line) => line.type === 'text').map((line) => line.text).join('')
+    res.body = failed ? { error: failed.error, answer } : { answer, sources: done?.sources, sections: done?.sections }
+  }
   return res
 }
 
@@ -421,4 +458,76 @@ test('a fresh answer and a saved answer both list the sections to show as chips'
 
   const saved = await ask(handler, 'Tell me about Each-R')
   assert.deepEqual(saved.body.sections, fresh.body.sections)
+})
+
+// ---------- STREAMING ----------
+
+test('the AI is asked to stream, and the answer is sent in several pieces, then a "done" line', async () => {
+  const ai = fakeAI('She uses HTML, CSS, JavaScript, React, and Tailwind CSS.')
+  const res = await ask(makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() }), 'What are her skills?')
+  assert.equal(ai.bodies[0].stream, true)
+  assert.equal(res.statusCode, 200)
+  assert.match(res.headers['Content-Type'], /ndjson/)
+  const types = res.lines.map((line) => line.type)
+  assert.ok(types.filter((type) => type === 'text').length > 1, 'more than one piece')
+  assert.equal(types.at(-1), 'done') // the sources come last
+  assert.equal(types.filter((type) => type === 'done').length, 1)
+  assert.equal(res.body.answer, 'She uses HTML, CSS, JavaScript, React, and Tailwind CSS.')
+  assert.ok(res.ended)
+})
+
+test('the finished answer is saved once, and the next visitor gets it as one normal reply', async () => {
+  const ai = fakeAI()
+  const redis = fakeRedis()
+  const handler = makeHandler({ redis, limiters: fakeLimiters() })
+  const first = await ask(handler, 'What are her skills?')
+  assert.equal(redis.calls.set, 1)
+  const second = await ask(handler, 'What are her skills?')
+  assert.equal(ai.calls, 1) // the second time the AI was not asked
+  assert.equal(second.headers['X-Cache'], 'HIT')
+  assert.equal(second.lines.length, 0) // a saved answer is not streamed
+  assert.equal(second.body.answer, first.body.answer)
+})
+
+test('markdown stars are removed from the pieces, even when they arrive in two pieces', async () => {
+  fakeAI('She is a **web developer** who likes **React** a lot.')
+  const res = await ask(makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() }), 'What are her skills?')
+  assert.equal(res.body.answer, 'She is a web developer who likes React a lot.')
+  assert.ok(res.lines.every((line) => !String(line.text ?? '').includes('*')))
+})
+
+test('a web address that arrives in pieces is never shown, not even a part of it', async () => {
+  fakeAI('You can see the demo at https://each-r.vercel.app/ and the code on the page.')
+  const res = await ask(makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() }), 'What are her skills?')
+  const shown = res.lines.map((line) => line.text ?? '').join('')
+  assert.ok(!shown.includes('https'))
+  assert.ok(!shown.includes('vercel'))
+  assert.match(shown, /the Projects section/)
+})
+
+test('if the AI breaks in the middle, the pieces already sent stay, the last line says it broke, and nothing is saved', async () => {
+  fakeAI('She builds websites with React and Tailwind CSS for her projects.', { breakAfter: 4 })
+  const redis = fakeRedis()
+  const res = await ask(makeHandler({ redis, limiters: fakeLimiters() }), 'What are her skills?')
+  assert.equal(res.statusCode, 200) // the reply had already started
+  assert.equal(res.lines.at(-1).type, 'error')
+  assert.ok(res.lines.some((line) => line.type === 'text'))
+  assert.ok(!res.lines.some((line) => line.type === 'done'))
+  assert.equal(redis.calls.set, 0)
+  assert.ok(res.ended)
+})
+
+test('if the AI breaks before the first piece, the visitor gets a normal 502 error', async () => {
+  fakeAI('She builds websites.', { breakAfter: 0 })
+  const res = await ask(makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() }), 'What are her skills?')
+  assert.equal(res.statusCode, 502)
+  assert.match(res.body.error, /went wrong/)
+  assert.equal(res.lines.length, 0)
+})
+
+test('an empty streamed answer gives the empty-answer error', async () => {
+  fakeAI('')
+  const res = await ask(makeHandler({ redis: fakeRedis(), limiters: fakeLimiters() }), 'What are her skills?')
+  assert.equal(res.statusCode, 502)
+  assert.match(res.body.error, /empty answer/)
 })

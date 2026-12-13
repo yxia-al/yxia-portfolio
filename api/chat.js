@@ -12,9 +12,11 @@
 //      calls are used the AI is not asked again until the next day (this protects the 50
 //      free requests even from someone who changes internet address all the time)
 //   2. gives ONLY those entries to the AI model, with strict rules
-//   3. sends the model's answer back, together with the titles of the entries it used,
-//      and saves it for the next visitor who asks the same thing
-// (Version 3.6: rate limit and cache with Upstash Redis, follow up questions, daily cap.)
+//   3. sends the model's answer back WHILE IT IS BEING WRITTEN (streaming), and at the end
+//      the titles of the entries it used. The finished answer is saved for the next visitor
+//      who asks the same thing
+// (Version 3.7: streaming. Before it: rate limit and cache with Upstash Redis, follow up
+// questions, daily cap.)
 
 import { searchKnowledge, ABOUT_ALEXIS_PATTERN } from '../src/lib/search.js'
 import { knowledge } from '../src/data/knowledge.js'
@@ -23,6 +25,7 @@ import { makeVersion, makeCacheKey, getCachedAnswer, saveAnswer } from '../src/l
 import { buildSearchText } from '../src/lib/followup.js'
 import { DAILY_CAP, reserveAiCall } from '../src/lib/dailycap.js'
 import { sectionsForTitles } from '../src/lib/sections.js'
+import { readModelStream, createStreamCleaner } from '../src/lib/stream.js'
 
 // the free model on OpenRouter
 const MODEL = 'liquid/lfm-3-1.7b:free'
@@ -127,6 +130,7 @@ async function askModel(apiKey, messages) {
         body: JSON.stringify({
           model: MODEL,
           messages,
+          stream: true, // send the answer in small pieces while the model writes it
           temperature: 0.2, // low = sticks to the facts, less creative
           // This model "thinks" before it answers, and the thinking uses the same token
           // allowance as the answer. In a test it used ALL 1500 tokens for thinking and
@@ -153,6 +157,69 @@ async function askModel(apiKey, messages) {
       console.error('Network problem, trying again:', error.message)
     }
     await wait(delay)
+  }
+}
+
+// Sends the answer to the visitor piece by piece, while the model is still writing it.
+//
+// The pieces are sent as "lines of JSON", one per line (the visitor's browser reads them in
+// src/components/Chatbot.jsx):
+//   {"type":"text","text":"She uses "}      a piece of the answer
+//   {"type":"done","sources":[...],"sections":[...]}   the answer is finished
+//   {"type":"error","error":"..."}          something broke in the middle
+//
+// Until the FIRST piece is ready we have not started the reply yet. So if the model breaks
+// before saying anything, the visitor still gets a normal error (status 502), as before.
+async function streamAnswer(res, modelResponse, { sources, cacheKey, redis }) {
+  const cleaner = createStreamCleaner(cleanText)
+  let raw = '' // the whole answer, for the cache
+  let started = false // have we sent the first piece?
+
+  // sends one line of JSON. The first time, it also sets up the reply.
+  function send(line) {
+    if (!started) {
+      started = true
+      res.status(200)
+      res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+      res.setHeader('Cache-Control', 'no-cache, no-transform') // do not hold the pieces back
+      res.setHeader('X-Cache', redis ? 'MISS' : 'OFF')
+      res.flushHeaders?.()
+    }
+    res.write(JSON.stringify(line) + '\n')
+  }
+
+  try {
+    for await (const piece of readModelStream(modelResponse.body)) {
+      raw += piece
+      const text = cleaner.push(piece)
+      if (text) send({ type: 'text', text })
+    }
+
+    // the model is done: send the last words that were held back
+    const rest = cleaner.finish()
+    if (rest) send({ type: 'text', text: rest })
+
+    const answer = cleanText(raw)
+    if (!answer) {
+      console.error('Empty answer from the model')
+      return res.status(502).json({ error: 'The AI sent an empty answer. Please try again.' })
+    }
+
+    // save the finished answer for the next visitor (we wait for it, because a serverless
+    // function can be stopped as soon as it has replied)
+    if (!NO_INFO_PATTERN.test(answer)) {
+      await saveAnswer(redis, cacheKey, { answer, sources })
+    }
+    send({ type: 'done', sources, sections: sectionsForTitles(sources) })
+    return res.end()
+  } catch (error) {
+    console.error(error)
+    // nothing was sent yet: a normal error. Something was sent: the last line says it broke.
+    if (!started) {
+      return res.status(502).json({ error: 'Something went wrong. Please try again.' })
+    }
+    send({ type: 'error', error: 'The answer was cut short. Please try again.' })
+    return res.end()
   }
 }
 
@@ -254,25 +321,10 @@ async function handleChat(req, res, { redis, limiters, dailyCap = DAILY_CAP }) {
       return res.status(502).json({ error: 'The AI is not available right now. Please try again.' })
     }
 
-    // the answer text is inside data.choices[0].message.content
-    const data = await response.json()
-    const answer = cleanText(data.choices?.[0]?.message?.content ?? '')
-    if (!answer) {
-      // log WHY it is empty (for us, in the terminal): finish_reason "length" means the
-      // token cap was used up before the answer started
-      console.error('Empty answer. finish_reason:', data.choices?.[0]?.finish_reason, '| usage:', data.usage)
-      return res.status(502).json({ error: 'The AI sent an empty answer. Please try again.' })
-    }
-
-    // STEP 3: save the answer for the next visitor who asks the same thing (we wait for it,
-    // because a serverless function can be stopped as soon as it has replied), then send
-    // the answer, plus the titles of the entries it was based on
+    // STEP 3: send the answer while it is written, then save it for the next visitor who asks
+    // the same thing. The titles of the entries it was based on come with the last line.
     const sources = results.map((r) => r.entry.title)
-    if (!NO_INFO_PATTERN.test(answer)) {
-      await saveAnswer(redis, cacheKey, { answer, sources })
-    }
-    res.setHeader('X-Cache', redis ? 'MISS' : 'OFF')
-    return res.status(200).json({ answer, sources, sections: sectionsForTitles(sources) })
+    return await streamAnswer(res, response, { sources, cacheKey, redis })
   } catch (error) {
     console.error(error)
     return res.status(502).json({ error: 'Something went wrong. Please try again.' })
