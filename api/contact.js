@@ -40,7 +40,7 @@ const limiters = createContactLimiters(redis)
 
 // The email we send to ourselves. It is PLAIN TEXT on purpose: if it were HTML, a visitor
 // could write HTML tags in the message and they would show up in the email.
-function buildEmail({ name, email, message }, to) {
+function buildEmail({ email, message }, to) {
   return {
     // onboarding@resend.dev is Resend's test sender. It works without a verified domain, but
     // it can only send to the email address of your own Resend account.
@@ -48,8 +48,8 @@ function buildEmail({ name, email, message }, to) {
     to: [to],
     // when you press Reply, the answer goes to the visitor, not to Resend
     reply_to: email,
-    subject: `Portfolio message from ${name}`,
-    text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+    subject: `Portfolio message from ${email}`,
+    text: `Email: ${email}\n\n${message}`,
   }
 }
 

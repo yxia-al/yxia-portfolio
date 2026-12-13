@@ -7,7 +7,6 @@ import { validateContact, LIMITS } from '../src/lib/contactcheck.js'
 
 // a message that is fine, which the tests change one field at a time
 const good = {
-  name: 'Ana Reyes',
   email: 'ana@example.com',
   message: 'Hello Alexis, I saw your portfolio and I would like to talk.',
 }
@@ -21,15 +20,14 @@ test('a normal message is accepted and comes back cleaned', () => {
 })
 
 test('extra spaces around the fields are removed', () => {
-  const result = validateContact({ name: '  Ana   Reyes  ', email: '  ana@example.com ', message: `   ${good.message}   ` })
+  const result = validateContact({ email: '  ana@example.com ', message: `   ${good.message}   ` })
   assert.equal(result.ok, true)
-  assert.equal(result.values.name, 'Ana Reyes')
   assert.equal(result.values.email, 'ana@example.com')
   assert.equal(result.values.message, good.message)
 })
 
 test('a missing field gives an error for that field only', () => {
-  for (const field of ['name', 'email', 'message']) {
+  for (const field of ['email', 'message']) {
     const result = validateContact({ ...good, [field]: '' })
     assert.equal(result.ok, false)
     assert.deepEqual(Object.keys(result.errors), [field])
@@ -40,27 +38,15 @@ test('a body that is not an object does not break anything', () => {
   for (const body of [undefined, null, 'text', 42, [], true]) {
     const result = validateContact(body)
     assert.equal(result.ok, false)
-    assert.deepEqual(Object.keys(result.errors).sort(), ['email', 'message', 'name'])
+    assert.deepEqual(Object.keys(result.errors).sort(), ['email', 'message'])
     assert.equal(result.isBot, false)
   }
 })
 
 test('fields that are not text count as empty', () => {
-  const result = validateContact({ name: 42, email: ['ana@example.com'], message: { text: good.message } })
+  const result = validateContact({ email: ['ana@example.com'], message: { text: good.message } })
   assert.equal(result.ok, false)
-  assert.deepEqual(Object.keys(result.errors).sort(), ['email', 'message', 'name'])
-})
-
-test('the name: up to 80 characters', () => {
-  assert.equal(validateContact({ ...good, name: 'a'.repeat(LIMITS.nameMax) }).ok, true)
-  assert.equal(validateContact({ ...good, name: 'a'.repeat(LIMITS.nameMax + 1) }).ok, false)
-})
-
-test('line breaks in the name become one space (no hidden email lines)', () => {
-  const result = validateContact({ ...good, name: 'Ana\r\nBcc: someone@example.com' })
-  assert.equal(result.ok, true)
-  assert.equal(result.values.name, 'Ana Bcc: someone@example.com')
-  assert.doesNotMatch(result.values.name, /[\r\n]/)
+  assert.deepEqual(Object.keys(result.errors).sort(), ['email', 'message'])
 })
 
 test('good email addresses are accepted', () => {

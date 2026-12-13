@@ -54,7 +54,6 @@ function fakeResend({ status = 200, throws = false } = {}) {
 }
 
 const good = {
-  name: 'Ana Reyes',
   email: 'ana@example.com',
   message: 'Hello Alexis, I saw your portfolio and I would like to talk.',
 }
@@ -107,7 +106,7 @@ test('a good message is sent: right address, reply-to, plain text, key in the he
   assert.equal(resend.options.headers.Authorization, `Bearer ${API_KEY}`)
   assert.deepEqual(resend.body.to, [OWNER])
   assert.equal(resend.body.reply_to, good.email)
-  assert.match(resend.body.subject, /Ana Reyes/)
+  assert.match(resend.body.subject, /ana@/)
   assert.ok(resend.body.text.includes(good.message))
   assert.equal(resend.body.html, undefined) // plain text only
 })
@@ -120,20 +119,20 @@ test('the visitor never sees the owner address or the key', async () => {
   assert.ok(!shown.includes(API_KEY))
 })
 
-test('a line break in the name cannot add a line to the subject', async () => {
+test('an email with a line break is refused, so it cannot add a line to the email', async () => {
   const resend = fakeResend()
-  await send(makeHandler({ redis: null, limiters: null }), { ...good, name: 'Ana\r\nBcc: victim@example.com' })
-  assert.doesNotMatch(resend.body.subject, /[\r\n]/)
-  assert.equal(resend.body.bcc, undefined)
+  const res = await send(makeHandler({ redis: null, limiters: null }), { ...good, email: 'ana@example.com\r\nBcc: victim@example.com' })
+  assert.equal(res.statusCode, 400)
+  assert.equal(resend.calls, 0)
 })
 
 test('wrong fields give a 400 with a message per field, and nothing is used up', async () => {
   const resend = fakeResend()
   const limiters = fakeLimiters()
   const redis = fakeRedis()
-  const res = await send(makeHandler({ redis, limiters }), { name: '', email: 'nope', message: 'short' })
+  const res = await send(makeHandler({ redis, limiters }), { email: 'nope', message: 'short' })
   assert.equal(res.statusCode, 400)
-  assert.deepEqual(Object.keys(res.body.errors).sort(), ['email', 'message', 'name'])
+  assert.deepEqual(Object.keys(res.body.errors).sort(), ['email', 'message'])
   assert.equal(resend.calls, 0)
   assert.equal(limiters.seen.length, 0)
   assert.equal(redis.store.size, 0)

@@ -10,11 +10,11 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Limits, in characters.
-export const LIMITS = { nameMax: 80, emailMax: 254, messageMin: 10, messageMax: 2000 }
+export const LIMITS = { emailMax: 254, messageMin: 10, messageMax: 2000 }
 
-// Text that must stay on ONE line (name, email): every run of spaces, tabs, line breaks and
+// Text that must stay on ONE line (the email): every run of spaces, tabs, line breaks and
 // hidden control characters becomes a single space.
-// Why it matters: a name like "Ana\nBcc: someone@x.com" could sneak a new line into the
+// Why it matters: an email like "Ana\nBcc: someone@x.com" could sneak a new line into the
 // email we send. After this step it is just "Ana Bcc: someone@x.com".
 function oneLine(value) {
   return value.replace(/[\p{Cc}\s]+/gu, ' ').trim()
@@ -32,7 +32,7 @@ function cleanMessage(value) {
 // Checks what a visitor sent. It returns:
 //   ok      true when every field is fine
 //   errors  a short friendly message for each field that is not fine
-//   values  the cleaned name, email and message (use these, never the original)
+//   values  the cleaned email and message (use these, never the original)
 //   isBot   true when the hidden "website" field was filled. A real visitor never sees that
 //           field, but a bot fills every field it finds.
 export function validateContact(body) {
@@ -42,15 +42,11 @@ export function validateContact(body) {
   // a huge message cannot make the checks slow.
   const text = (value) => (typeof value === 'string' ? value.slice(0, 5000) : '')
 
-  const name = oneLine(text(input.name))
   const email = oneLine(text(input.email))
   const message = cleanMessage(text(input.message))
   const isBot = text(input.website).trim() !== ''
 
   const errors = {}
-  if (name.length < 1 || name.length > LIMITS.nameMax) {
-    errors.name = `Please enter your name (up to ${LIMITS.nameMax} characters).`
-  }
   if (email.length > LIMITS.emailMax || !EMAIL_PATTERN.test(email)) {
     errors.email = 'Please enter a valid email address.'
   }
@@ -58,5 +54,5 @@ export function validateContact(body) {
     errors.message = `Please write a message between ${LIMITS.messageMin} and ${LIMITS.messageMax} characters.`
   }
 
-  return { ok: Object.keys(errors).length === 0, errors, values: { name, email, message }, isBot }
+  return { ok: Object.keys(errors).length === 0, errors, values: { email, message }, isBot }
 }
