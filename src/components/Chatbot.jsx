@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import bunnyIcon from '../assets/images/bunny-chat-icon.svg'
 
 // ---------- THE CHAT ASSISTANT ----------
 // A round button at the bottom right of every page. Clicking it opens a small chat window.
@@ -139,13 +140,25 @@ function Chatbot() {
           role="dialog"
           aria-label="Chat assistant"
           // fixed + left-4 on phones: the window fills the width. From sm on: 24rem wide.
-          className="fixed bottom-20 left-4 right-4 flex h-[70vh] max-h-[34rem] flex-col overflow-hidden rounded-2xl border border-[#e8a5b5]/40 bg-blush text-ink shadow-2xl shadow-black/30 sm:bottom-24 sm:left-auto sm:right-6 sm:w-96"
+          className="fixed bottom-[6.5rem] left-4 right-4 flex h-[70vh] max-h-[34rem] flex-col overflow-hidden rounded-3xl border border-[#e8a5b5]/40 bg-blush text-ink shadow-2xl shadow-[#2a1722]/40 sm:bottom-28 sm:left-auto sm:right-6 sm:w-96"
         >
           {/* HEADER: dark plum, like the navbar */}
-          <header className="flex items-center justify-between bg-[#2a1722] px-4 py-3 text-[#f8e8ee]">
-            <div>
-              <h2 className="font-display text-base font-semibold">Ask about Alexis</h2>
-              <p className="text-xs text-[#e8a5b5]">AI assistant</p>
+          <header className="flex items-center justify-between gap-3 bg-gradient-to-br from-[#2a1722] to-[#4a2437] px-4 py-3.5 text-[#f8e8ee]">
+            <div className="flex items-center gap-3">
+              {/* a small avatar for the assistant */}
+              <div aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-deep text-white ring-2 ring-[#e8a5b5]/50">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+                  <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" />
+                  <path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14z" />
+                </svg>
+              </div>
+              <div>
+                <h2 className="font-display text-base font-semibold leading-tight">Ask about Alexis</h2>
+                <p className="flex items-center gap-1.5 text-xs text-[#e8a5b5]">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  AI assistant
+                </p>
+              </div>
             </div>
             <button
               type="button"
@@ -160,7 +173,7 @@ function Chatbot() {
           </header>
 
           {/* MESSAGES: role="log" + aria-live make a screen reader read new messages */}
-          <div role="log" aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+          <div role="log" aria-live="polite" className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-blush to-white/60 px-4 py-4">
             {messages.map((message, index) => (
               <div
                 key={index}
@@ -169,10 +182,10 @@ function Chatbot() {
                 <p
                   className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                     message.role === 'user'
-                      ? 'rounded-br-md bg-rose-deep text-white'
+                      ? 'rounded-br-md bg-gradient-to-br from-rose-deep to-rose-dark text-white shadow-sm'
                       : message.role === 'error'
-                        ? 'rounded-bl-md border border-red-300 bg-red-50 text-red-800'
-                        : 'rounded-bl-md border border-rose/40 bg-white text-ink'
+                        ? 'rounded-bl-md border border-red-300 bg-red-50 text-red-800 shadow-sm'
+                        : 'rounded-bl-md border border-rose/40 bg-white text-ink shadow-sm'
                   }`}
                 >
                   {message.text}
@@ -256,16 +269,16 @@ function Chatbot() {
                 maxLength={300}
                 placeholder="Ask a question..."
                 aria-label="Your question"
-                className="min-w-0 flex-1 rounded-full border border-rose/60 bg-white px-4 py-2 text-base outline-none placeholder:text-ink/70 sm:text-sm focus:border-rose-deep focus:ring-2 focus:ring-rose/40"
+                className="min-w-0 flex-1 rounded-full border border-rose/60 bg-white px-4 py-2.5 text-base outline-none placeholder:text-ink/70 sm:text-sm focus:border-rose-deep focus:ring-2 focus:ring-rose/40"
               />
               <button
                 type="submit"
                 disabled={loading || input.trim() === ''}
                 aria-label="Send question"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-deep text-white transition-colors hover:bg-rose-dark disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-deep to-rose-dark text-white shadow-md transition-all hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
+                  <path d="M12 19V5M6 11l6-6 6 6" />
                 </svg>
               </button>
             </div>
@@ -276,25 +289,16 @@ function Chatbot() {
         </section>
       )}
 
-      {/* THE ROUND BUTTON that opens and closes the window */}
+      {/* THE ROUND BUTTON that opens and closes the window. The bunny drawing is the button itself. */}
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
         aria-label={open ? 'Close chat assistant' : 'Open chat assistant'}
         aria-expanded={open}
-        className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-rose-deep text-white shadow-xl shadow-black/30 transition-transform hover:scale-105 hover:bg-rose-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep"
+        className="flex h-[84px] w-[84px] items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-          {open ? (
-            <path d="M6 6l12 12M18 6L6 18" />
-          ) : (
-            // a sparkle: the usual symbol for an AI assistant (the navbar already uses a chat bubble)
-            <>
-              <path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9L10 3z" />
-              <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
-            </>
-          )}
-        </svg>
+        {/* alt is empty because the button already has a label; "pixelated" keeps the pixels sharp */}
+        <img src={bunnyIcon} alt="" className="h-full w-full drop-shadow-lg [image-rendering:pixelated]" />
       </button>
     </div>
   )
