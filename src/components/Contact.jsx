@@ -255,10 +255,12 @@ function Contact() {
               aria-invalid={Boolean(fieldErrors.email)}
               aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
               placeholder="you@example.com"
-              className="mt-2 w-full text-base rounded-lg border border-[#e8a5b5]/30 bg-[#2a1722]/60 px-4 py-3 text-[#f8e8ee] placeholder:text-[#f8e8ee]/40 focus:border-[#e8a5b5] focus:outline-none"
+              className={`mt-2 w-full text-base rounded-lg border bg-[#2a1722]/60 px-4 py-3 text-[#f8e8ee] placeholder:text-[#f8e8ee]/40 focus:outline-none ${
+                fieldErrors.email ? 'border-[#ff8a8a] focus:border-[#ff8a8a]' : 'border-[#e8a5b5]/30 focus:border-[#e8a5b5]'
+              }`}
             />
             {fieldErrors.email && (
-              <p id="contact-email-error" className="mt-1 text-sm text-[#f4b6c2]">{fieldErrors.email}</p>
+              <p id="contact-email-error" className="mt-1 text-sm font-medium text-[#ff8a8a]">{fieldErrors.email}</p>
             )}
           </div>
 
@@ -276,10 +278,12 @@ function Contact() {
               aria-invalid={Boolean(fieldErrors.message)}
               aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
               placeholder="How can I help you?"
-              className="mt-2 w-full resize-none text-base rounded-lg border border-[#e8a5b5]/30 bg-[#2a1722]/60 px-4 py-3 text-[#f8e8ee] placeholder:text-[#f8e8ee]/40 focus:border-[#e8a5b5] focus:outline-none"
+              className={`mt-2 w-full resize-none text-base rounded-lg border bg-[#2a1722]/60 px-4 py-3 text-[#f8e8ee] placeholder:text-[#f8e8ee]/40 focus:outline-none ${
+                fieldErrors.message ? 'border-[#ff8a8a] focus:border-[#ff8a8a]' : 'border-[#e8a5b5]/30 focus:border-[#e8a5b5]'
+              }`}
             />
             {fieldErrors.message && (
-              <p id="contact-message-error" className="mt-1 text-sm text-[#f4b6c2]">{fieldErrors.message}</p>
+              <p id="contact-message-error" className="mt-1 text-sm font-medium text-[#ff8a8a]">{fieldErrors.message}</p>
             )}
           </div>
 
@@ -294,12 +298,14 @@ function Contact() {
 
           {/* the result. role="status" / "alert" make a screen reader read it out. */}
           {status === 'sent' && (
-            <p role="status" className="text-center text-sm text-[#f8e8ee]">
+            <p role="status" className="rounded-lg border border-[#6ee7a0]/60 bg-[#6ee7a0]/15 px-4 py-3 text-center text-sm font-medium text-[#a7f3c4]">
               Thank you! Your message was sent. I will reply to your email soon.
             </p>
           )}
           {status === 'error' && (
-            <p role="alert" className="text-center text-sm text-[#f4b6c2]">{errorText}</p>
+            <p role="alert" className="rounded-lg border border-[#ff8a8a]/60 bg-[#ff5c5c]/15 px-4 py-3 text-center text-sm font-medium text-[#ffb3b3]">
+              {errorText}
+            </p>
           )}
         </form>
 
