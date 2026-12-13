@@ -26,6 +26,7 @@ function Chatbot() {
   const [messages, setMessages] = useState([welcome]) // the whole conversation
   const [input, setInput] = useState('') // the text in the input box
   const [loading, setLoading] = useState(false) // are we waiting for an answer?
+  const [streaming, setStreaming] = useState(false) // has the answer started to arrive?
   const [lastQuestion, setLastQuestion] = useState('') // used by the "Try again" button
 
   // REFS: direct handles to two parts of the page
@@ -81,6 +82,14 @@ function Chatbot() {
         body: JSON.stringify({ question, history }),
         signal: AbortSignal.timeout(60000), // give up after 60 seconds
       })
+
+      // An answer that the AI writes right now arrives piece by piece (a "stream"). Every
+      // other reply (a greeting, a saved answer, an error) is one normal JSON reply.
+      if (response.ok && response.headers.get('Content-Type')?.includes('ndjson')) {
+        await readStreamedAnswer(response)
+        return
+      }
+
       const data = await response.json()
 
       if (!response.ok || !data.answer) {
@@ -110,6 +119,58 @@ function Chatbot() {
       ])
     } finally {
       setLoading(false)
+      setStreaming(false)
+    }
+  }
+
+  // Reads an answer that arrives piece by piece and shows it growing in the chat.
+  // Each line from the server is one small JSON object (see streamAnswer in api/chat.js):
+  //   { type: 'text', text: '...' }                    a piece of the answer
+  //   { type: 'done', sources: [...], sections: [...] }  the answer is finished
+  //   { type: 'error', error: '...' }                  it broke in the middle
+  async function readStreamedAnswer(response) {
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = '' // text that arrived but is not a whole line yet
+    let answer = '' // the answer so far
+
+    // shows the answer so far. The first time it adds the message, after that it only
+    // changes the text of the last one.
+    function showAnswer(extra = {}) {
+      const text = answer // a copy of the answer as it is right now
+      setMessages((current) => {
+        const last = current[current.length - 1]
+        const message = { role: 'assistant', text, ...extra }
+        return last?.streaming ? [...current.slice(0, -1), message] : [...current, message]
+      })
+    }
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+
+      // only the whole lines are used. The last piece may be half a line: keep it.
+      const lines = buffer.split('\n')
+      buffer = lines.pop()
+
+      for (const line of lines) {
+        if (line.trim() === '') continue
+        const event = JSON.parse(line)
+
+        if (event.type === 'text') {
+          answer += event.text
+          setStreaming(true) // the first word is here: the loading dots can go away
+          showAnswer({ streaming: true })
+        } else if (event.type === 'done') {
+          // finished: now the "Sources" buttons can show
+          showAnswer({ sections: event.sections || [] })
+        } else if (event.type === 'error') {
+          // keep the words that already arrived, and add the error under them
+          showAnswer()
+          setMessages((current) => [...current, { role: 'error', text: event.error }])
+        }
+      }
     }
   }
 
@@ -222,7 +283,7 @@ function Chatbot() {
             ))}
 
             {/* the loading bubble: three dots that bounce one after the other */}
-            {loading && (
+            {loading && !streaming && (
               <div className="flex items-start">
                 <p className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-rose/40 bg-white px-4 py-3">
                   <span className="sr-only">Thinking</span>
